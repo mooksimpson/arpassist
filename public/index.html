@@ -669,11 +669,11 @@ function useSample(){usingSample=true;events=sampleEvents();mails=false;drawEven
   status("Connected. Updates every 10 minutes.");
   mcp.watchTool(CAL,"list_events",calInput(),ev=>{
     if(ev.type==="data"){ usingSample=false; events=normEvents(ev.result&&ev.result.payload); drawEvents(); }
-    else if(ev.type==="error" && !events){ usingSample=true; events=sampleEvents(); drawEvents(); status("Calendar couldn't load, showing sample entries."); }
+    else if(ev.type==="error" && !events){ usingSample=true; events=sampleEvents(); drawEvents(); status(`Calendar couldn't load (${(ev.error&&ev.error.code)||"error"}), showing sample entries.`); }
   },{refetchInterval:600000});
   mcp.watchTool(MAIL,"search_threads",{query:"in:inbox is:unread category:primary newer_than:1d",view:"THREAD_VIEW_SUMMARY",pageSize:10},ev=>{
     if(ev.type==="data"){ mails=normMail(ev.result&&ev.result.payload); drawMail(); }
-    else if(ev.type==="error" && mails===null){ mails=false; drawMail(); }
+    else if(ev.type==="error" && mails===null){ mails=false; drawMail(); $("status").textContent += ` Email couldn't load (${(ev.error&&ev.error.code)||"error"}).`; }
   },{refetchInterval:600000});
 })();
 

@@ -1,5 +1,5 @@
 {
-  "name": "my-day",
+  "name": "arpassist",
   "private": true,
   "type": "module",
   "engines": { "node": ">=20" },

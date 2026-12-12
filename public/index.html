@@ -41,7 +41,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 <nav id="tabs"><div class="wrap"><div class="row" role="tablist" aria-label="Sections">
   <button type="button" role="tab" id="tb-on" data-tab="t-on" aria-selected="true">What's on</button>
   <button type="button" role="tab" id="tb-help" data-tab="t-help" aria-selected="false">Help me</button>
-  <button type="button" role="tab" id="tb-msg" data-tab="t-msg" aria-selected="false">Messages</button>
+  <button type="button" role="tab" id="tb-msg" data-tab="t-msg" aria-selected="false">Comms</button>
 </div><div id="soon" hidden role="status"></div></div></nav>
 <div class="tab" id="t-on" role="tabpanel" aria-labelledby="tb-on">
 
@@ -192,6 +192,19 @@ dialog .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
 #cCheck p{margin:0 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}
 #cMsg{font-size:18px;margin-top:10px}
 </style>
+<style>
+#ppl{display:grid;gap:12px}
+.pcard{background:var(--card);border-radius:16px;padding:14px 16px}
+.pcard .nm{font-size:24px;font-weight:700;margin-bottom:10px;overflow-wrap:anywhere}
+.pcard .acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pcard .acts a,.pcard .acts button{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:14px;font:inherit;font-weight:700;font-size:18px;text-decoration:none;background:var(--ink);color:var(--bg);border:0;cursor:pointer}
+.pcard .acts .off{background:transparent;color:var(--soft);border:2px dashed var(--line);font-weight:400;font-size:15px}
+</style>
+<section class="blk"><div class="wrap">
+  <h2>People</h2>
+  <div id="ppl"></div>
+</div></section>
+
 <section class="blk"><div class="wrap">
   <h2 id="mailh">New email</h2>
   <ul class="list" id="mail"></ul>
@@ -262,11 +275,13 @@ dialog .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
   </section>
 
   <section class="blk">
-    <h2>People he can email</h2>
-    <p class="hint">Only these people appear in "Send a quick email", and replies only go to them. Type each address carefully.</p>
+    <h2>Key people</h2>
+    <p class="hint">These people get Call, Message and Email buttons in Comms. Email only ever goes to people on this list. Type numbers and addresses carefully.</p>
     <ul class="list" id="contactsS"></ul>
     <label for="kName">Name, as he'd say it</label>
     <input id="kName" placeholder="Mark" autocomplete="off">
+    <label for="kPhone">Mobile number</label>
+    <input id="kPhone" type="tel" placeholder="0400 000 000" autocomplete="off">
     <label for="kEmail">Email address</label>
     <input id="kEmail" type="email" placeholder="name@example.com" autocomplete="off">
     <div class="btns"><button id="kAdd" class="b1" type="button">Add person</button></div>
@@ -464,7 +479,7 @@ function drawMail(){
   if(mails===false){emptyMsg(U,"Email isn't connected yet.");return}
   U.replaceChildren();
   $("mailh").textContent = mails.length? `New email (${mails.length})` : "New email";
-  $("tb-msg").textContent = mails.length? `Messages (${mails.length})` : "Messages";
+  $("tb-msg").textContent = mails.length? `Comms (${mails.length})` : "Comms";
   if(!mails.length){emptyMsg(U,"No new email in the last day.");return}
   for(const m of mails){
     const el = li("From", m.from, m.subject);
@@ -685,7 +700,7 @@ How to answer: two to four short, plain sentences that are easy to read. No mark
 How-to questions (sending an email, finding a photo, using the phone or computer): give only the first one or two steps, described by what they will see on screen, then say "Tell me when you've done that and I'll give you the next step." Use the devices and apps named in their notes; if unknown, ask which one in one short question.
 Calendar, email and projects: use the data and tools below. Never invent appointments, emails, people, phone numbers or addresses. If a detail isn't in their notes or data, say so.
 General questions: answer from general knowledge. If it depends on today's news, weather or prices, say you can't check that from here.
-This page has a Messages section further down, with "Send a quick email" for these people: ${contacts.map(c=>c.name).join(", ")||"nobody yet"}. If they want to email one of them, tell them to tap Messages at the top, then the person's name. Only give an email address if it's in that list or their notes.
+This page has a Comms tab at the top with Call, Message and Email buttons for these people: ${contacts.map(c=>c.name).join(", ")||"nobody yet"}. If they want to email one of them, tell them to tap Comms at the top, then the person's name. Only give an email address if it's in that list or their notes.
 If they say they're confused or upset, keep it calm and practical and suggest ringing a family member named in their notes.
 About ${NAME}: ${NOTES || "nothing added yet"}
 ${ctx}
@@ -813,21 +828,48 @@ for(const b of document.querySelectorAll("#tabs [data-tab]")) b.onclick = ()=>sh
 /* ---- contacts ---- */
 let contacts = [], pick = null;
 const emailOf = s => { const m = String(s||"").match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i); return m ? m[0].toLowerCase() : ""; };
+// Australian mobiles become +61 so links work from overseas too
+function telOf(p){
+  const d = String(p||"").replace(/[^\d+]/g,"");
+  if(/^04\d{8}$/.test(d)) return "+61"+d.slice(1);
+  return d;
+}
 function drawContacts(){
   const S = $("contactsS"); S.replaceChildren();
   if(!contacts.length) emptyMsg(S,"Nobody added yet.");
   for(const c of contacts){
-    const el = li(c.name, c.email, "");
+    const el = li(c.name, [c.phone, c.email].filter(Boolean).join("  ·  "), "");
     const x = document.createElement("button"); x.type="button"; x.className="b2"; x.textContent="Remove"; x.style.marginTop="8px";
     x.onclick = async ()=>{ if(x.dataset.sure!=="1"){x.dataset.sure="1";x.textContent="Tap again to remove";return} try{await db.doc("contacts/"+c.id).delete()}catch(e){} };
     el.lastChild.appendChild(document.createElement("br")); el.lastChild.appendChild(x);
     S.appendChild(el);
   }
-  const P = $("people"); P.replaceChildren();
-  if(!contacts.length){ const p=document.createElement("p"); p.className="empty"; p.textContent="No one to email yet. Family can add people in Settings."; P.appendChild(p); }
-  if(pick && !contacts.find(c=>c.id===pick.id)) pick=null;
-  if(!pick && contacts.length===1) pick=contacts[0];
+  // People cards in Comms
+  const G = $("ppl"); G.replaceChildren();
+  if(!contacts.length){ const p=document.createElement("p"); p.className="empty"; p.textContent="No one added yet. Family can add people in Settings."; G.appendChild(p); }
   for(const c of contacts){
+    const card = document.createElement("div"); card.className="pcard";
+    const nm = document.createElement("div"); nm.className="nm"; nm.textContent=c.name;
+    const acts = document.createElement("div"); acts.className="acts";
+    const tel = telOf(c.phone);
+    const link = (label, href)=>{ const a=document.createElement("a"); a.textContent=label; a.href=href; return a; };
+    const off = label=>{ const s=document.createElement("span"); s.className="off"; s.textContent=label; return s; };
+    acts.appendChild(tel ? link("Call", "tel:"+tel) : off("No number"));
+    acts.appendChild(tel ? link("Message", "sms:"+tel) : off("No number"));
+    if(c.email){
+      const e=document.createElement("button"); e.type="button"; e.textContent="Email";
+      e.onclick=()=>{ pick=c; replyTo=null; $("cCheck").hidden=true; drawContacts(); $("composer").scrollIntoView({behavior:"smooth",block:"start"}); $("cText").focus(); };
+      acts.appendChild(e);
+    } else acts.appendChild(off("No email"));
+    card.append(nm, acts); G.appendChild(card);
+  }
+  // email picker: only people with an address
+  const withEmail = contacts.filter(c=>c.email);
+  const P = $("people"); P.replaceChildren();
+  if(!withEmail.length){ const p=document.createElement("p"); p.className="empty"; p.textContent="No one to email yet. Family can add people in Settings."; P.appendChild(p); }
+  if(pick && !withEmail.find(c=>c.id===pick.id)) pick=null;
+  if(!pick && withEmail.length===1) pick=withEmail[0];
+  for(const c of withEmail){
     const b = document.createElement("button"); b.type="button"; b.textContent=c.name;
     b.setAttribute("aria-pressed", String(!!pick && pick.id===c.id));
     b.onclick = ()=>{ pick=c; $("cCheck").hidden=true; drawContacts(); };
@@ -835,10 +877,13 @@ function drawContacts(){
   }
 }
 $("kAdd").onclick = async ()=>{
-  const name=$("kName").value.trim(), email=emailOf($("kEmail").value);
-  if(!name || !email || email!==$("kEmail").value.trim().toLowerCase()){ $("kMsg").textContent="Please enter a name and one valid email address."; return; }
+  const name=$("kName").value.trim(), rawE=$("kEmail").value.trim(), email=emailOf(rawE), phone=$("kPhone").value.trim();
+  if(!name){ $("kMsg").textContent="Please enter a name."; return; }
+  if(rawE && email!==rawE.toLowerCase()){ $("kMsg").textContent="That email address doesn't look right."; return; }
+  if(phone && telOf(phone).replace("+","").length<8){ $("kMsg").textContent="That number looks too short."; return; }
+  if(!email && !phone){ $("kMsg").textContent="Add a mobile number, an email, or both."; return; }
   if(!db){ $("kMsg").textContent="People can't be saved here. Sign in first."; return; }
-  try{ await db.doc("contacts/c"+Date.now().toString(36)).set({name,email}); $("kName").value=""; $("kEmail").value=""; $("kMsg").textContent=`Added ${name}.`; }
+  try{ await db.doc("contacts/c"+Date.now().toString(36)).set({name,email,phone}); $("kName").value=""; $("kEmail").value=""; $("kPhone").value=""; $("kMsg").textContent=`Added ${name}.`; }
   catch(e){ $("kMsg").textContent="Couldn't save. Try again in a moment."; }
 };
 claude.use("db").then(d=>{

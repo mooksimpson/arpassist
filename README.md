@@ -40,7 +40,7 @@ After changing any of these, redeploy (Deployments, three dots on the latest, Re
    Then click **Publish app** so it's "In production". If you leave it in Testing, Google signs the app out every 7 days.
    Google will say the app isn't verified. That's fine for a family app: when signing in, click **Advanced**, then **Go to My day**.
 7. **Clients**, then **Create client**. Type: **Web application**. Name `My day web`.
-   - Authorised redirect URI: `https://YOUR-APP.vercel.app/api/auth/callback` (use the real address from Vercel).
+   - Authorised redirect URI: `https://simpson-my-day.vercel.app/api/auth/callback`.
    - Create. Copy the **Client ID** and **Client secret** into Vercel as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
 
 ## Claude API key

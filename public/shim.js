@@ -114,7 +114,7 @@
   function makeDictation() {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) return null;
-    let rec = null, partialCb = () => {}, finalCb = () => {}, stateCb = () => {}, stopWait = null;
+    let rec = null, live = false, partialCb = () => {}, finalCb = () => {}, stateCb = () => {}, stopWait = null;
     return {
       onPartial(f) { partialCb = f; },
       onFinal(f) { finalCb = f; },
@@ -126,8 +126,10 @@
           rec.interimResults = true;
           rec.continuous = true;
           let started = false, reason = "stopped";
+          live = true;
           rec.onstart = () => { started = true; stateCb({ state: "listening" }); ok(); };
           rec.onresult = ev => {
+            if (!live) return;
             let guess = "";
             for (let i = ev.resultIndex; i < ev.results.length; i++) {
               const r = ev.results[i];
@@ -140,12 +142,12 @@
             reason = e.error || "error";
             if (!started) no({ code: e.error === "not-allowed" || e.error === "service-not-allowed" ? "not_granted" : e.error || "error" });
           };
-          rec.onend = () => { stateCb({ state: "idle", reason }); if (stopWait) { stopWait(); stopWait = null; } };
+          rec.onend = () => { live = false; stateCb({ state: "idle", reason }); if (stopWait) { stopWait(); stopWait = null; } };
           try { rec.start(); } catch (e) { no({ code: "busy" }); }
         });
       },
       stop() {
-        return new Promise(ok => { stopWait = ok; try { rec && rec.stop(); } catch { ok(); } });
+        return new Promise(ok => { stopWait = ok; try { rec && rec.stop(); } catch { ok(); } setTimeout(() => { live = false; }, 1500); });
       },
     };
   }

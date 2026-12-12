@@ -625,6 +625,7 @@ function setSpeaking(v){
   $("stopAll").hidden = !v;
 }
 async function speak(text){
+  try{ window.__stopListening && window.__stopListening(); }catch(e){}
   if(tts){
     try{ setSpeaking(true); await tts.speak(text,{rate:0.9}); }
     catch(e){}
@@ -789,7 +790,7 @@ function setupMic(d){
   let on=false, heard="", guess="", finishing=null;
   const show = ()=>{ $("q").value = (heard + (guess ? (heard?" ":"") + guess : "")).trim(); };
   d.onPartial(({text})=>{ if(!on) return; guess = text||""; show(); });
-  d.onFinal(({text})=>{ if(text && text.trim()) heard = (heard ? heard+" " : "") + text.trim(); guess=""; show(); });
+  d.onFinal(({text})=>{ if(!on) return; if(text && text.trim()) heard = (heard ? heard+" " : "") + text.trim(); guess=""; show(); });
   const finish = reason=>{
     clearTimeout(finishing);
     finishing = setTimeout(()=>{
@@ -799,6 +800,7 @@ function setupMic(d){
       else { $("answer").textContent = `I didn't catch anything${reason&&reason!=="stopped"?` (${reason})`:""}. Tap Talk to me and try again, or type your question.`; voiceNote(`Last try: nothing was heard${reason?`, reason "${reason}"`:""}.`); }
     }, 700);
   };
+  window.__stopListening = ()=>{ if(on){ on=false; d.stop().catch(()=>{}); } };
   d.onState(({state,reason})=>{
     const was = on; on = state==="listening";
     if(on) $("answer").textContent="Listening. Tap the button again when you're done.";
@@ -831,10 +833,10 @@ $("mType").onclick = ()=>{ $("q").focus(); $("askform").scrollIntoView({behavior
 /* ---- tabs ---- */
 function showTab(id){
   for(const t of document.querySelectorAll(".tab")) t.hidden = t.id!==id;
-  for(const b of document.querySelectorAll("#tabs button")) b.setAttribute("aria-selected", String(b.dataset.tab===id));
+  for(const b of document.querySelectorAll("#tabs [data-tab]")) b.setAttribute("aria-selected", String(b.dataset.tab===id));
   window.scrollTo(0,0);
 }
-for(const b of document.querySelectorAll("#tabs button")) b.onclick = ()=>showTab(b.dataset.tab);
+for(const b of document.querySelectorAll("#tabs [data-tab]")) b.onclick = ()=>showTab(b.dataset.tab);
 
 /* ---- contacts ---- */
 let contacts = [], pick = null;

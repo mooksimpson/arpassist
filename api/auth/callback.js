@@ -32,6 +32,14 @@ export default async function handler(req, res) {
   }).then(x => x.json());
 
   console.log("signed in", who.email, "scopes:", tok.scope);
+  const need = ["calendar.readonly", "gmail.readonly", "gmail.send"];
+  const missing = need.filter(n => !String(tok.scope || "").includes(n));
+  if (missing.length) {
+    return res
+      .status(400)
+      .setHeader("Content-Type", "text/html; charset=utf-8")
+      .send(`<!DOCTYPE html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:20px/1.5 system-ui;padding:24px;max-width:600px;margin:auto"><h1>One more step</h1><p>Google asked which things the app may use, and some boxes weren't ticked. The app needs all of them: reading your calendar, reading your email, and sending email.</p><p>Tap the button, and on Google's screen tick <b>every</b> box (or tap <b>Select all</b>) before Continue.</p><p><a href="/api/auth/login" style="display:inline-block;background:#ff8a1f;color:#1a0d00;font-weight:700;padding:14px 24px;border-radius:12px;text-decoration:none">Try again</a></p>`);
+  }
   if (!allowed(who.email)) return page(res, `${who.email} isn't on the list of people allowed to use this app.`);
 
   setCookie(res, "sess", seal({ rt: tok.refresh_token, email: who.email, name: who.given_name || who.name || "" }), 60 * 60 * 24 * 400);

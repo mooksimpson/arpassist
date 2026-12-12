@@ -23,6 +23,7 @@ export default async function handler(req, res) {
     } else return res.status(400).json({ error: "unknown_tool" });
     res.json({ payload });
   } catch (e) {
-    res.status(e.status === 401 ? 401 : 502).json({ error: e.message || "google_error" });
+    console.error("google", tool, e.status, e.message, String(e.detail || "").slice(0, 600));
+    res.status(e.status === 401 ? 401 : 502).json({ error: e.message || "google_error", detail: String(e.detail || "").slice(0, 300) });
   }
 }

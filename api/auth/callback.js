@@ -24,12 +24,14 @@ export default async function handler(req, res) {
     }),
   });
   const tok = await r.json();
+  if (!r.ok || !tok.refresh_token) console.error("oauth token", r.status, JSON.stringify(tok).slice(0, 300), "scopes:", tok.scope);
   if (!r.ok || !tok.refresh_token) return page(res, "Google didn't give the app permission. Please try again and tick every box.");
 
   const who = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
     headers: { Authorization: `Bearer ${tok.access_token}` },
   }).then(x => x.json());
 
+  console.log("signed in", who.email, "scopes:", tok.scope);
   if (!allowed(who.email)) return page(res, `${who.email} isn't on the list of people allowed to use this app.`);
 
   setCookie(res, "sess", seal({ rt: tok.refresh_token, email: who.email, name: who.given_name || who.name || "" }), 60 * 60 * 24 * 400);

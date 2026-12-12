@@ -31,7 +31,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 #tabs button{background:transparent;color:var(--bg);font-weight:700;font-size:19px;min-height:58px;padding:6px 8px;line-height:1.15;border:2px solid color-mix(in srgb,var(--bg) 35%,transparent)}
 #tabs button[aria-selected=true]{background:var(--sun);color:#1a0d00;border-color:var(--sun)}
 .tab[hidden]{display:none}
-#stopAll{width:100%;margin-top:10px;background:#c0392b;color:#fff;font-weight:700;font-size:20px;min-height:54px}
 #soon{background:var(--sun);color:#1a0d00;font-weight:700;font-size:19px;border-radius:12px;padding:10px 14px;margin-top:10px}
 #next{padding:24px 0 0}
 .nextc{background:var(--card);border-radius:16px;padding:18px 20px;border-left:8px solid var(--ink)}
@@ -43,7 +42,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
   <button type="button" role="tab" id="tb-on" data-tab="t-on" aria-selected="true">What's on</button>
   <button type="button" role="tab" id="tb-help" data-tab="t-help" aria-selected="false">Help me</button>
   <button type="button" role="tab" id="tb-msg" data-tab="t-msg" aria-selected="false">Messages</button>
-</div><button id="stopAll" type="button" hidden>Stop reading</button><div id="soon" hidden role="status"></div></div></nav>
+</div><div id="soon" hidden role="status"></div></div></nav>
 <div class="tab" id="t-on" role="tabpanel" aria-labelledby="tb-on">
 
 <style>
@@ -62,7 +61,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
   <h1 id="hello">Hello, Mark.</h1>
   <div id="when">&nbsp;</div>
   <div id="sunrow">
-    <button id="read" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg><span id="readlbl">Read my day to me</span></button>
     <span id="status">Connecting to your calendar and email…</span>
   </div>
 </div></section>
@@ -202,7 +200,6 @@ dialog .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
     <div id="rFrom"></div><div id="rSubj"></div>
     <p id="rSum"></p>
     <div class="btns">
-      <button id="rAgain" class="b1" type="button">Read it to me again</button>
       <button id="rShow" class="b2" type="button">Show the whole email</button>
       <button id="rReply" class="b2" type="button" hidden>Reply</button>
       <button id="rClose" class="b2" type="button">Close</button>
@@ -341,7 +338,7 @@ function drawHero(){
   const n = new Date();
   const p = partOfDay(n.getHours());
   $("hello").textContent = `Good ${p}, ${NAME}.`;
-  $("when").textContent = `It's ${dateWords(n)}. ${timeWords(n)} in the ${p}.`;
+  $("when").textContent = `It's ${dateWords(n)}, ${timeWords(n)}.`;
 }
 
 /* ---- calendar parsing (tolerant of payload shape) ---- */
@@ -441,7 +438,6 @@ function drawNext(){
     if(!spokenSoon.has(key) && !usingSample){
       spokenSoon.add(key);
       try{ localStorage.setItem("spokenSoon", JSON.stringify([...spokenSoon].slice(-30))); }catch(e){}
-      speak(msg);
     }
   } else S.hidden = true;
 }
@@ -618,34 +614,10 @@ function briefing(){
 }
 
 /* ---- speech ---- */
+// No reading aloud: the page shows everything as text.
 let tts = null, speaking = false;
-function setSpeaking(v){
-  speaking = v;
-  $("readlbl").textContent = v ? "Stop reading" : "Read my day to me";
-  $("stopAll").hidden = !v;
-}
-async function speak(text){
-  try{ window.__stopListening && window.__stopListening(); }catch(e){}
-  if(tts){
-    try{ setSpeaking(true); await tts.speak(text,{rate:0.9}); }
-    catch(e){}
-    finally{ setSpeaking(false); }
-    return;
-  }
-  try{
-    const u = new SpeechSynthesisUtterance(text); u.rate=0.95;
-    try{
-      const vs = speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
-      const v = vs.find(v=>/natural|premium|enhanced|siri/i.test(v.name)) || vs.find(v=>v.lang==="en-AU") || vs.find(v=>v.lang==="en-US") || vs[0];
-      if(v){ u.voice=v; u.lang=v.lang; }
-    }catch(e){}
-    u.onend = u.onerror = ()=>setSpeaking(false);
-    speechSynthesis.cancel(); speechSynthesis.speak(u); setSpeaking(true);
-  }catch(e){}
-}
-function stopSpeak(){ try{tts&&tts.stop()}catch(e){} try{speechSynthesis.cancel()}catch(e){} setSpeaking(false); }
-$("stopAll").addEventListener("click", stopSpeak);
-$("read").addEventListener("click",()=> speaking ? stopSpeak() : speak(briefing()));
+function speak(text){}
+function stopSpeak(){}
 
 /* ---- connect ---- */
 let mcp = null;
@@ -655,7 +627,7 @@ function calInput(){const n=new Date();return {startTime:localISO(dayStart(n)),e
 function useSample(){usingSample=true;events=sampleEvents();mails=false;drawEvents();drawMail();status("Showing sample entries: calendar and email aren't connected here.")}
 
 (async()=>{
-  claude.use("tts").then(t=>{tts=t}).catch(()=>{});
+  
   claude.use("dictation").then(d=>{
     if(d) setupMic(d);
     else $("voiceInfo").textContent = "This browser can't listen directly, so Talk to me will point to the keyboard's microphone key instead. Direct listening works in Safari on an iPhone, and in Chrome or Edge on a computer.";
@@ -709,7 +681,7 @@ Today's gentle nudges: ${JSON.stringify(pickNudges().map(p=>p.next||p.name))}`;
   const earlier = hist.length ? `\nEarlier in this conversation:\n${hist.map(h=>`They asked: ${h.q}\nYou said: ${h.a}`).join("\n")}\n` : "";
   const prompt = `You are a helper on ${NAME}'s start page. Talk to them as a capable adult: plain, direct and friendly, like a helpful neighbour. They may forget things, so repeating an answer is fine, but don't comment on that.
 Don't reassure or soothe unless they say they're upset. Avoid phrases like "don't worry", "no problem at all", "there's nothing wrong", "great question" or "you're doing great".
-How to answer: two to four short, plain sentences that sound natural read aloud. No markdown, lists or symbols. Use times like "2pm".
+How to answer: two to four short, plain sentences that are easy to read. No markdown, lists or symbols. Use times like "2pm".
 How-to questions (sending an email, finding a photo, using the phone or computer): give only the first one or two steps, described by what they will see on screen, then say "Tell me when you've done that and I'll give you the next step." Use the devices and apps named in their notes; if unknown, ask which one in one short question.
 Calendar, email and projects: use the data and tools below. Never invent appointments, emails, people, phone numbers or addresses. If a detail isn't in their notes or data, say so.
 General questions: answer from general knowledge. If it depends on today's news, weather or prices, say you can't check that from here.
@@ -902,7 +874,7 @@ async function openMail(m){
   if(!sample){ me.summary = me.text.slice(0,600); $("rSum").textContent = me.summary; return; }
   if(readCtl) readCtl.abort(); readCtl = new AbortController();
   try{
-    const r = await sample(`Explain this email to ${NAME} in two or three plain, direct sentences that sound natural read aloud. Start with who it's from. If it asks for money, passwords, bank or card details, gift cards, or urgent action, or it looks like a scam, say that clearly first and suggest checking with family before doing anything. If it's just advertising or a newsletter, say so in one sentence. No markdown.
+    const r = await sample(`Explain this email to ${NAME} in two or three plain, direct sentences. Start with who it's from. If it asks for money, passwords, bank or card details, gift cards, or urgent action, or it looks like a scam, say that clearly first and suggest checking with family before doing anything. If it's just advertising or a newsletter, say so in one sentence. No markdown.
 From: ${m.from}
 Subject: ${m.subject}
 Email text:
@@ -911,7 +883,6 @@ ${me.text.slice(0,8000)}`,{signal:readCtl.signal,cache:false,modelTier:"quick",o
     me.summary = r.text; $("rSum").textContent = r.text; speak(r.text);
   }catch(e){ if(me===reading && !(e&&e.name==="AbortError")) { me.summary=me.text.slice(0,600); $("rSum").textContent = me.summary; } }
 }
-$("rAgain").onclick = ()=>{ if(reading && reading.summary) speak(reading.summary); };
 $("rShow").onclick = ()=>{ const f=$("rFull"); f.hidden=!f.hidden; $("rShow").textContent = f.hidden?"Show the whole email":"Hide the whole email"; };
 $("rClose").onclick = ()=>{ $("reader").hidden=true; reading=null; stopSpeak(); };
 $("rReply").onclick = ()=>{
@@ -953,7 +924,7 @@ $("cYes").onclick = async ()=>{
   if(replyTo) input.replyThreadId = replyTo.threadId;
   try{
     await mcp.callTool(MAIL,"send_message",input);
-    $("cMsg").textContent = `Sent to ${pick.name}.`; speak(`Done. Your email has gone to ${pick.name}.`);
+    $("cMsg").textContent = `Sent to ${pick.name}.`; 
     $("cText").value=""; $("cCheck").hidden=true; replyTo=null;
   }catch(e){
     $("cMsg").textContent = "It didn't send. Nothing went out. Try again in a minute, or ask family for help.";

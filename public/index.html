@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My day</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="My day">
+<meta name="theme-color" content="#0d2440">
+<script src="/shim.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sky:light-dark(#cfe6fb,#0e2238);--bg:light-dark(#ffffff,#0a1522);--ink:light-dark(#0d2440,#eaf2fb);--soft:light-dark(#4a6178,#9fb3c8);--line:light-dark(#dbe6f1,#1f3349);--sun:#ff8a1f;--card:light-dark(#f3f8fd,#112033)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2{margin:0;line-height:1.05}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:52px;padding:0 22px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:900px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="home">
+<style>
+#tabs{position:sticky;top:0;z-index:5;background:var(--ink);padding:10px 0;box-shadow:0 2px 10px #0003}
+#tabs .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#tabs button{background:transparent;color:var(--bg);font-weight:700;font-size:19px;min-height:58px;padding:6px 8px;line-height:1.15;border:2px solid color-mix(in srgb,var(--bg) 35%,transparent)}
+#tabs button[aria-selected=true]{background:var(--sun);color:#1a0d00;border-color:var(--sun)}
+.tab[hidden]{display:none}
+#stopAll{width:100%;margin-top:10px;background:#c0392b;color:#fff;font-weight:700;font-size:20px;min-height:54px}
+#soon{background:var(--sun);color:#1a0d00;font-weight:700;font-size:19px;border-radius:12px;padding:10px 14px;margin-top:10px}
+#next{padding:24px 0 0}
+.nextc{background:var(--card);border-radius:16px;padding:18px 20px;border-left:8px solid var(--ink)}
+.nextc .lead{color:var(--soft);font-size:17px}
+.nextc .big{font-size:clamp(26px,5vw,36px);font-weight:700;line-height:1.1;margin:4px 0 6px;overflow-wrap:anywhere}
+.nextc .sub{font-size:19px}
+</style>
+<nav id="tabs"><div class="wrap"><div class="row" role="tablist" aria-label="Sections">
+  <button type="button" role="tab" id="tb-on" data-tab="t-on" aria-selected="true">What's on</button>
+  <button type="button" role="tab" id="tb-help" data-tab="t-help" aria-selected="false">Help me</button>
+  <button type="button" role="tab" id="tb-msg" data-tab="t-msg" aria-selected="false">Messages</button>
+</div><button id="stopAll" type="button" hidden>Stop reading</button><div id="soon" hidden role="status"></div></div></nav>
+<div class="tab" id="t-on" role="tabpanel" aria-labelledby="tb-on">
+
+<style>
+#hero{background:var(--sky);padding:36px 0 32px}
+#hello{font-size:clamp(40px,8vw,64px);font-weight:700}
+#when{font-size:clamp(22px,4vw,30px);margin-top:12px}
+#sunrow{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px;align-items:center}
+#read{background:var(--sun);color:#1a0d00;font-weight:700;font-size:21px;display:flex;gap:10px;align-items:center}
+#read svg{width:26px;height:26px}
+#status{color:var(--soft);font-size:15px}
+#talk{background:var(--ink);color:var(--bg);font-weight:700;font-size:21px;display:flex;gap:10px;align-items:center}
+#talk svg{width:24px;height:24px}
+#talk.on{background:var(--sun);color:#1a0d00}
+</style>
+<section id="hero"><div class="wrap">
+  <h1 id="hello">Hello, Mark.</h1>
+  <div id="when">&nbsp;</div>
+  <div id="sunrow">
+    <button id="read" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg><span id="readlbl">Read my day to me</span></button>
+    <span id="status">Connecting to your calendar and email…</span>
+  </div>
+</div></section>
+<section id="next"><div class="wrap"><div class="nextc">
+  <div class="lead" id="nLead">Next up</div>
+  <div class="big" id="nTitle">Loading…</div>
+  <div class="sub" id="nWhen"></div>
+</div></div></section>
+
+
+<style>
+#nudge{padding:28px 0 4px}
+.nud{background:light-dark(#fff1e3,#2a1a0b);border-left:8px solid var(--sun);border-radius:16px;padding:18px 20px;margin-bottom:12px}
+.nud .lead{color:var(--soft);font-size:17px}
+.nud .big{font-size:clamp(24px,4.4vw,32px);font-weight:700;line-height:1.15;margin:4px 0 6px;overflow-wrap:anywhere}
+.nud .sub{color:var(--soft);font-size:16px}
+.nud .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.b1{background:var(--ink);color:var(--bg);font-weight:700}
+.b2{background:transparent;color:var(--ink);border:2px solid var(--line)}
+</style>
+<section id="nudge" hidden><div class="wrap">
+  <h2>A gentle nudge</h2>
+  <div id="nudges"></div>
+</div></section>
+
+<style>
+section.blk{padding:28px 0 8px}
+h2{font-size:28px;margin-bottom:14px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.list li{background:var(--card);border-radius:16px;padding:14px 18px;display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:14px;align-items:baseline}
+.list .t{font-weight:700;font-size:20px}
+.list .w{font-size:20px;overflow-wrap:anywhere}
+.list .sub{display:block;color:var(--soft);font-size:16px}
+.list li.done{opacity:.5}
+.list li.now{outline:3px solid var(--sun)}
+.empty{color:var(--soft);font-size:19px;margin:0}
+.sample{color:var(--soft);font-size:14px;margin:8px 0 0}
+</style>
+<section class="blk"><div class="wrap">
+  <h2>Today</h2>
+  <ul class="list" id="today"></ul>
+  <p class="sample" id="sampleNote" hidden>Sample entries. Your own calendar shows here once it's connected.</p>
+</div></section>
+
+<section class="blk"><div class="wrap">
+  <h2>Tomorrow</h2>
+  <ul class="list" id="tomorrow"></ul>
+</div></section>
+
+
+<style>
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.hrow h2{margin:0}
+#projects li{cursor:pointer}
+#projects li.fin{opacity:.5}
+.kind{font-size:15px!important;color:var(--soft)}
+dialog{border:0;border-radius:20px;padding:22px;max-width:520px;width:calc(100% - 24px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0008}
+dialog label{display:block;font-weight:700;margin:14px 0 6px}
+dialog input,dialog select{width:100%;font:inherit;font-size:18px;min-height:50px;padding:0 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+dialog .chk{display:flex;gap:10px;align-items:center;font-weight:400}
+dialog .chk input{width:24px;min-height:24px}
+dialog .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+#pDel{background:transparent;color:#c0392b;border:2px solid #c0392b}
+</style>
+<section class="blk"><div class="wrap">
+  <h2>On the go</h2>
+  <ul class="list" id="projects"></ul>
+  <p class="sample" id="projNote"></p>
+</div></section>
+
+
+
+<style>
+#ask{padding:28px 0 48px}
+#askform{display:flex;gap:10px;flex-wrap:wrap}
+#q{flex:1 1 260px;font:inherit;font-size:19px;min-height:52px;padding:0 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+#go{background:var(--ink);color:var(--bg);font-weight:700}
+#mic{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+#mic.on{background:var(--sun);color:#1a0d00;border-color:var(--sun)}
+#answer{margin-top:16px;font-size:21px;background:var(--card);border-radius:16px;padding:16px 18px;white-space:pre-wrap}
+.hint{color:var(--soft);font-size:15px;margin:10px 0 0}
+#modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.mode{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:120px;padding:12px 8px;background:var(--card);color:var(--ink);border:2px solid var(--line);font-weight:700;font-size:19px;line-height:1.15;text-align:center}
+.mode svg{width:36px;height:36px}
+.mode.on{background:var(--sun);color:#1a0d00;border-color:var(--sun)}
+#shot{display:flex;gap:12px;align-items:center;margin-bottom:12px;background:var(--card);border-radius:16px;padding:10px}
+#shot img{width:96px;height:96px;object-fit:cover;border-radius:10px}
+#shot span{flex:1;font-size:17px}
+</style>
+</div>
+<div class="tab" id="t-help" role="tabpanel" aria-labelledby="tb-help" hidden>
+<section id="ask"><div class="wrap">
+  <h2>How can I help?</h2>
+  <div id="modes">
+    <button id="mTalk" class="mode" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2z"/></svg><span id="talklbl">Talk to me</span></button>
+    <button id="vis" class="mode" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 3 7.2 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-2a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg><span>Visual assist</span></button>
+    <button id="mType" class="mode" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zM11 8h2v2h-2V8zm0 3h2v2h-2v-2zM8 8h2v2H8V8zm0 3h2v2H8v-2zM5 8h2v2H5V8zm0 3h2v2H5v-2zm11 5H8v-2h8v2zm0-3h-2v-2h2v2zm0-3h-2V8h2v2zm3 3h-2v-2h2v2zm0-3h-2V8h2v2z"/></svg><span>Type a question</span></button>
+  </div>
+  <input id="cam" type="file" accept="image/*" capture="environment" hidden>
+  <div id="camv" hidden style="position:fixed;inset:0;z-index:40;background:#000;display:flex;flex-direction:column">
+    <video id="camvid" playsinline autoplay muted style="flex:1;width:100%;min-height:0;object-fit:cover"></video>
+    <div style="display:flex;gap:12px;padding:16px 16px calc(16px + env(safe-area-inset-bottom));background:#000">
+      <button id="camNo" class="b2" type="button" style="color:#fff;border-color:#fff">Cancel</button>
+      <button id="camYes" class="b1" type="button" style="flex:1;background:#ff8a1f;color:#1a0d00;font-size:22px">Take photo</button>
+    </div>
+  </div>
+  <div id="shot" hidden><img id="shotimg" alt="Your photo"><span>Photo ready. Now ask your question, like "where do I click to send?"</span><button id="shotx" class="b2" type="button">Remove</button></div>
+  <form id="askform">
+    <input id="q" type="text" placeholder="What's on this afternoon?" autocomplete="off" aria-label="Your question">
+    <button id="go" type="submit">Ask</button>
+  </form>
+  <p class="hint">Try: "How do I send an email to Mark?", "What's on next week?", "What was I meant to do in the garden?" Visual assist takes a photo of something so you can ask about it. On a computer you can also paste a screenshot here (Windows + Shift + S, then Ctrl + V).</p>
+  <div id="answer" hidden aria-live="polite"></div>
+</div></section>
+</div>
+<div class="tab" id="t-msg" role="tabpanel" aria-labelledby="tb-msg" hidden>
+<style>
+#reader{background:var(--card);border-radius:16px;padding:18px;margin-top:14px}
+#rFrom{font-weight:700;font-size:20px}#rSubj{color:var(--soft);font-size:17px}
+#rSum{font-size:21px;margin:12px 0 0}
+#rFull{white-space:pre-wrap;font-size:17px;margin-top:12px;max-height:60vh;overflow:auto;border-top:2px solid var(--line);padding-top:12px}
+#mail li{cursor:pointer}
+#people{display:flex;gap:10px;flex-wrap:wrap}
+#people button{background:var(--card);color:var(--ink);border:2px solid var(--line);font-size:19px;font-weight:700}
+#people button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#cText{width:100%;min-height:140px;font:inherit;font-size:19px;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);margin-top:14px}
+#cCheck{background:light-dark(#fff1e3,#2a1a0b);border-left:8px solid var(--sun);border-radius:16px;padding:18px;margin-top:14px;font-size:19px}
+#cCheck p{margin:0 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}
+#cMsg{font-size:18px;margin-top:10px}
+</style>
+<section class="blk"><div class="wrap">
+  <h2 id="mailh">New email</h2>
+  <ul class="list" id="mail"></ul>
+  <p class="sample">Tap an email and it will tell you what it says in plain words.</p>
+  <div id="reader" hidden aria-live="polite">
+    <div id="rFrom"></div><div id="rSubj"></div>
+    <p id="rSum"></p>
+    <div class="btns">
+      <button id="rAgain" class="b1" type="button">Read it to me again</button>
+      <button id="rShow" class="b2" type="button">Show the whole email</button>
+      <button id="rReply" class="b2" type="button" hidden>Reply</button>
+      <button id="rClose" class="b2" type="button">Close</button>
+    </div>
+    <div id="rFull" hidden></div>
+  </div>
+</div></section>
+
+<section class="blk" id="composer"><div class="wrap">
+  <h2>Send a quick email</h2>
+  <div id="people"></div>
+  <textarea id="cText" placeholder="Type your message, or tap the microphone on your keyboard and say it."></textarea>
+  <div class="btns">
+    <button id="cTidy" class="b2" type="button">Help me word it</button>
+    <button id="cGo" class="b1" type="button" style="margin-inline-start:auto">Check and send</button>
+  </div>
+  <div id="cCheck" hidden>
+    <p id="cTo"></p>
+    <p id="cBody"></p>
+    <div class="btns">
+      <button id="cNo" class="b2" type="button">No, change it</button>
+      <button id="cYes" class="b1" type="button" style="margin-inline-start:auto">Yes, send it</button>
+    </div>
+  </div>
+  <p id="cMsg"></p>
+</div></section>
+</div>
+<div id="home-foot"><div class="wrap"><a href="#settings">Settings</a></div></div>
+
+</main>
+
+<style>
+#settings{padding:20px 0 60px}
+#settings h1{font-size:clamp(36px,6vw,48px);margin:8px 0 6px}
+.back{color:var(--ink);font-weight:700;font-size:19px;display:inline-block;padding:10px 0}
+#settings label{display:block;font-weight:700;margin:14px 0 6px}
+#settings input,#settings textarea{width:100%;font:inherit;font-size:18px;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+#settings textarea{min-height:220px;line-height:1.45}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+#aMsg{font-size:16px}
+#home-foot{padding:0 0 40px}
+#home-foot a{color:var(--ink);font-weight:700;font-size:18px}
+</style>
+<main id="settings" hidden><div class="wrap">
+  <a class="back" href="#">&larr; Back to my day</a>
+  <h1>Settings</h1>
+  <p class="hint">For family. Changes here are saved online and show on every device.</p>
+
+  <section class="blk">
+    <h2>What it knows about you</h2>
+    <label for="aName">Name</label>
+    <input id="aName" autocomplete="off">
+    <label for="aNotes">Notes that help it answer questions</label>
+    <textarea id="aNotes" placeholder="Family and how to reach them, which phone and computer, which email app, regular routines. For example: Son Mark lives in Sydney. Uses an iPhone and a Windows PC. Email is Gmail."></textarea>
+    <div class="btns">
+      <button id="aLearn" class="b2" type="button">Suggest notes from my email and calendar</button>
+      <button id="aSave" class="b1" type="button" style="margin-inline-start:auto">Save</button>
+    </div>
+    <p class="sample" id="aMsg"></p>
+  </section>
+
+  <section class="blk">
+    <h2>People he can email</h2>
+    <p class="hint">Only these people appear in "Send a quick email", and replies only go to them. Type each address carefully.</p>
+    <ul class="list" id="contactsS"></ul>
+    <label for="kName">Name, as he'd say it</label>
+    <input id="kName" placeholder="Mark" autocomplete="off">
+    <label for="kEmail">Email address</label>
+    <input id="kEmail" type="email" placeholder="name@example.com" autocomplete="off">
+    <div class="btns"><button id="kAdd" class="b1" type="button">Add person</button></div>
+    <p class="sample" id="kMsg"></p>
+  </section>
+
+  <section class="blk">
+    <div class="hrow"><h2>Projects</h2><button id="addp" class="b2" type="button">Add a project</button></div>
+    <ul class="list" id="projectsS"></ul>
+    <p class="sample">Tap a project to change it.</p>
+  </section>
+
+  <section class="blk">
+    <h2>Signed in</h2>
+    <p class="hint"><a href="/api/auth/logout" style="color:var(--ink);font-weight:700">Sign out of this device</a></p>
+  </section>
+
+  <section class="blk">
+    <h2>Talking to it</h2>
+    <p id="voiceInfo">Checking whether the microphone works here…</p>
+  </section>
+</div></main>
+
+<dialog id="pdlg">
+  <form id="pform" method="dialog">
+    <h2 id="pTitle">Project</h2>
+    <label for="pName">What is it?</label>
+    <input id="pName" required placeholder="Vegetable garden">
+    <label for="pNext">Next small step</label>
+    <input id="pNext" placeholder="Water the tomatoes">
+    <label for="pKind">Kind</label>
+    <select id="pKind"><option>Housework</option><option>Organising</option><option>Repairs</option><option>Painting</option><option>Garden</option><option>Other</option></select>
+    <label for="pImp">How important right now?</label>
+    <select id="pImp"><option value="high">Important</option><option value="normal" selected>Normal</option><option value="low">Whenever</option></select>
+    <label for="pEvery">Nudge how often?</label>
+    <select id="pEvery"><option value="0">Every few days until it's finished</option><option value="1">Every day</option><option value="2">Every 2 days</option><option value="7">Once a week</option><option value="14">Every fortnight</option></select>
+    <label for="pWhen">Best time for a nudge</label>
+    <select id="pWhen"><option value="any">Any time</option><option value="morning">Morning</option><option value="afternoon">Afternoon</option><option value="evening">Evening</option></select>
+    <label for="pDue">Finish by (optional)</label>
+    <input id="pDue" type="date">
+    <label class="chk"><input id="pFin" type="checkbox"> Finished, stop nudging</label>
+    <div class="btns">
+      <button id="pDel" type="button">Delete</button>
+      <button id="pCancel" class="b2" type="button" style="margin-inline-start:auto">Cancel</button>
+      <button id="pSave" class="b1" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+{
+let NAME = "Mark", NOTES = ""; // set from "What it knows about you"
+const CAL = "Google Calendar", MAIL = "Gmail";
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,"0");
+const localISO = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:00`;
+const dayStart = (d,add=0) => new Date(d.getFullYear(), d.getMonth(), d.getDate()+add);
+const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+let events = null, mails = null, usingSample = false;
+
+function partOfDay(h){return h<12?"morning":h<17?"afternoon":"evening"}
+function timeWords(d){
+  return d.toLocaleTimeString("en-AU",{hour:"numeric",minute:"2-digit"}).replace(/\s?([ap])\.?m\.?/i,(m,a)=>a.toLowerCase()==="a"?"am":"pm");
+}
+function dateWords(d){return d.toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long"})}
+
+function drawHero(){
+  const n = new Date();
+  const p = partOfDay(n.getHours());
+  $("hello").textContent = `Good ${p}, ${NAME}.`;
+  $("when").textContent = `It's ${dateWords(n)}. ${timeWords(n)} in the ${p}.`;
+}
+
+/* ---- calendar parsing (tolerant of payload shape) ---- */
+function findArray(p, keys){
+  if(!p) return [];
+  if(Array.isArray(p)) return p;
+  for(const k of keys) if(Array.isArray(p[k])) return p[k];
+  for(const v of Object.values(p)) if(Array.isArray(v)) return v;
+  return [];
+}
+function parseWhen(v){
+  if(!v) return null;
+  const s = typeof v==="string" ? v : (v.dateTime || v.date || "");
+  if(!s) return null;
+  if(/^\d{4}-\d{2}-\d{2}$/.test(s)){const [y,m,d]=s.split("-").map(Number);return {d:new Date(y,m-1,d),allDay:true}}
+  const d = new Date(s); return isNaN(d)?null:{d,allDay:false};
+}
+function normEvents(payload){
+  return findArray(payload,["events","items"]).map(e=>{
+    const s = parseWhen(e.start), en = parseWhen(e.end);
+    if(!s) return null;
+    return {title:e.summary||e.title||"Something on", where:e.location||"", start:s.d, end:en?en.d:null, allDay:s.allDay};
+  }).filter(Boolean).sort((a,b)=>a.start-b.start);
+}
+
+function sampleEvents(){
+  const t = dayStart(new Date()), at=(add,h,m)=>new Date(t.getFullYear(),t.getMonth(),t.getDate()+add,h,m);
+  return [
+    {title:"Walk to the shops for bread",where:"",start:at(0,9,30),end:at(0,10,15)},
+    {title:"Doctor's appointment",where:"Darlinghurst Medical",start:at(0,14,0),end:at(0,14,30)},
+    {title:"Dinner with Lea",where:"Home",start:at(0,18,30),end:at(0,20,0)},
+    {title:"Boat shift",where:"Rose Bay",start:at(1,8,0),end:at(1,16,0)},
+  ];
+}
+
+function li(time, title, sub, cls){
+  const el = document.createElement("li"); if(cls) el.className = cls;
+  const a = document.createElement("span"); a.className="t"; a.textContent=time;
+  const b = document.createElement("span"); b.className="w"; b.textContent=title;
+  if(sub){const s=document.createElement("span");s.className="sub";s.textContent=sub;b.appendChild(s)}
+  el.append(a,b); return el;
+}
+function emptyMsg(ul,text){ul.replaceChildren();const p=document.createElement("li");p.className="";p.style.gridTemplateColumns="1fr";p.innerHTML="";const s=document.createElement("span");s.className="empty";s.textContent=text;p.appendChild(s);ul.appendChild(p)}
+
+function split(){
+  const now = new Date(), t0 = dayStart(now), t1 = dayStart(now,1), t2 = dayStart(now,2);
+  const ev = events || [];
+  return {
+    today: ev.filter(e=>e.start<t1 && (e.end? e.end>t0 : e.start>=t0)),
+    tomorrow: ev.filter(e=>e.start>=t1 && e.start<t2 || (e.allDay && e.start<t2 && e.end>t1 && e.start>=t1)),
+  };
+}
+
+function drawEvents(){
+  const now = new Date(), {today,tomorrow} = split();
+  const T = $("today"), M = $("tomorrow");
+  if(!events){emptyMsg(T,"Loading…");emptyMsg(M,"Loading…");return}
+  T.replaceChildren(); M.replaceChildren();
+  if(!today.length) emptyMsg(T,"Nothing on the calendar today.");
+  for(const e of today){
+    const done = e.end && e.end < now, isNow = !e.allDay && e.start<=now && e.end && e.end>now;
+    T.appendChild(li(e.allDay?"All day":timeWords(e.start), e.title, e.where, done?"done":isNow?"now":""));
+  }
+  if(!tomorrow.length) emptyMsg(M,"Nothing on the calendar tomorrow.");
+  for(const e of tomorrow) M.appendChild(li(e.allDay?"All day":timeWords(e.start), e.title, e.where));
+  $("sampleNote").hidden = !usingSample;
+  drawNext();
+}
+function until(d){
+  const m = Math.round((d - new Date())/60000);
+  if(m <= 1) return "starting now";
+  if(m < 60) return `in ${m} minutes`;
+  const hrs = Math.floor(m/60), mins = m%60;
+  if(hrs >= 6) return "";
+  return `in ${hrs} hour${hrs>1?"s":""}${mins?` ${mins} minutes`:""}`;
+}
+let spokenSoon = new Set();
+try{ spokenSoon = new Set(JSON.parse(localStorage.getItem("spokenSoon")||"[]")); }catch(e){}
+function drawNext(){
+  const now = new Date(), ev = (events||[]).filter(e=>!e.allDay);
+  const cur = ev.find(e=>e.start<=now && e.end && e.end>now);
+  const nxt = ev.find(e=>e.start>now);
+  const t1 = dayStart(now,1), t2 = dayStart(now,2);
+  const T=$("nTitle"), W2=$("nWhen"), L=$("nLead");
+  if(!events){ T.textContent="Loading…"; W2.textContent=""; }
+  else if(cur){ L.textContent="On now"; T.textContent=cur.title; W2.textContent=`Until ${timeWords(cur.end)}${cur.where?`, at ${cur.where}`:""}${nxt&&nxt.start<t1?`. After that: ${nxt.title} at ${timeWords(nxt.start)}.`:""}`; }
+  else if(nxt && nxt.start<t1){ L.textContent="Next up"; T.textContent=nxt.title; const u=until(nxt.start); W2.textContent=`${timeWords(nxt.start)}${u?`, ${u}`:""}${nxt.where?`. At ${nxt.where}`:""}`; }
+  else if(nxt && nxt.start<t2){ L.textContent="Nothing else today"; T.textContent=`Tomorrow: ${nxt.title}`; W2.textContent=`${timeWords(nxt.start)}${nxt.where?`, at ${nxt.where}`:""}`; }
+  else { L.textContent="Next up"; T.textContent="Nothing on today or tomorrow"; W2.textContent=""; }
+  // banner: within the hour before something starts
+  const S=$("soon");
+  const soon = ev.find(e=>{ const m=(e.start-now)/60000; return m>0 && m<=60; });
+  if(soon){
+    const msg = `Time to get ready: ${soon.title} at ${timeWords(soon.start)}, ${until(soon.start)}.`;
+    S.textContent = msg; S.hidden = false;
+    const key = soon.start.toISOString()+"|"+soon.title;
+    if(!spokenSoon.has(key) && !usingSample){
+      spokenSoon.add(key);
+      try{ localStorage.setItem("spokenSoon", JSON.stringify([...spokenSoon].slice(-30))); }catch(e){}
+      speak(msg);
+    }
+  } else S.hidden = true;
+}
+
+/* ---- email ---- */
+function senderName(t){
+  const m = (t.messages && t.messages[0]) || {};
+  let s = t.sender || m.sender || "";
+  const names = t.addressDisplayNames || m.addressDisplayNames;
+  if(typeof s==="object") s = s.name || s.displayName || s.email || "";
+  if(names && typeof names==="object" && names[s]) return names[s];
+  const mm = String(s).match(/^\s*"?([^"<]+?)"?\s*<.+>$/); if(mm) return mm[1];
+  return String(s).replace(/@.*/,"") || "Someone";
+}
+function normMail(payload){
+  return findArray(payload,["threads"]).slice(0,6).map(t=>{
+    const m=(t.messages&&t.messages[0])||{};
+    return {id:t.id, from:senderName(t), subject:t.subject||m.subject||"(no subject)"};
+  });
+}
+function drawMail(){
+  const U = $("mail");
+  if(mails===null){emptyMsg(U,"Loading…");return}
+  if(mails===false){emptyMsg(U,"Email isn't connected yet.");return}
+  U.replaceChildren();
+  $("mailh").textContent = mails.length? `New email (${mails.length})` : "New email";
+  $("tb-msg").textContent = mails.length? `Messages (${mails.length})` : "Messages";
+  if(!mails.length){emptyMsg(U,"No new email in the last day.");return}
+  for(const m of mails){
+    const el = li("From", m.from, m.subject);
+    if(m.id){ el.tabIndex=0; el.setAttribute("role","button"); el.onclick=()=>openMail(m); el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openMail(m)}}; }
+    U.appendChild(el);
+  }
+}
+
+/* ---- projects + nudges ---- */
+let projects = null, db = null;
+const dkey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fromKey = k => {const [y,m,d]=String(k).split("-").map(Number);return new Date(y,m-1,d)};
+const daysSince = k => Math.round((dayStart(new Date()) - fromKey(k))/864e5);
+const W = {high:3,normal:2,low:1};
+function lastWords(p){
+  if(!p.lastDone) return "not started yet";
+  const n = daysSince(p.lastDone);
+  return n<=0?"done today":n===1?"last done yesterday":`last done ${n} days ago`;
+}
+const daysUntil = k => Math.round((fromKey(k) - dayStart(new Date()))/864e5);
+function dueWords(p){
+  if(!p.due || p.finished) return "";
+  const n = daysUntil(p.due);
+  return n<0 ? `overdue by ${-n} day${n===-1?"":"s"}` : n===0 ? "due today" : n===1 ? "due tomorrow" : `due in ${n} days`;
+}
+function score(p){
+  if(p.finished) return null;
+  if(p.when && p.when!=="any" && p.when!==partOfDay(new Date().getHours())) return null;
+  const t = dkey(new Date());
+  if(p.snoozeUntil && p.snoozeUntil > t) return null;
+  if(p.lastDone === t) return null;
+  const du = p.due ? daysUntil(p.due) : null;
+  const rest = (du!==null && du<=2) ? 1 : ((+p.every) || 3), since = p.lastDone ? daysSince(p.lastDone) : 99;
+  if(since < rest) return null;
+  const urg = du===null ? 0 : du<0 ? 25 : du<=2 ? 15 : du<=7 ? 6 : 0;
+  return (W[p.importance]||2)*10 + urg + Math.min(since/rest,5);
+}
+function pickNudges(){
+  if(!projects) return [];
+  const busy = split().today.filter(e=>!e.end||e.end>new Date()).length >= 3;
+  return projects.map(p=>({p,s:score(p)})).filter(x=>x.s!==null).sort((a,b)=>b.s-a.s).slice(0,busy?1:2).map(x=>x.p);
+}
+const leadFor = p => (p.due && daysUntil(p.due)<=2) ? "Due soon" : p.importance==="high" ? "Worth doing today" : p.importance==="low" ? "When you get a chance" : "Today, if you can";
+function drawNudges(){
+  const box = $("nudges"), list = pickNudges();
+  $("nudge").hidden = !list.length;
+  box.replaceChildren();
+  for(const p of list){
+    const c = document.createElement("div"); c.className="nud";
+    const a = document.createElement("div"); a.className="lead"; a.textContent = leadFor(p);
+    const b = document.createElement("div"); b.className="big"; b.textContent = p.next || p.name;
+    const s = document.createElement("div"); s.className="sub"; s.textContent = `${p.kind||"Project"}: ${p.name}, ${dueWords(p) ? dueWords(p)+", " : ""}${lastWords(p)}`;
+    const r = document.createElement("div"); r.className="btns";
+    const d = document.createElement("button"); d.type="button"; d.className="b1"; d.textContent="Done it";
+    const n = document.createElement("button"); n.type="button"; n.className="b2"; n.textContent="Not today";
+    d.onclick = ()=>saveP(p.id,{...strip(p),lastDone:dkey(new Date()),snoozeUntil:""});
+    n.onclick = ()=>saveP(p.id,{...strip(p),snoozeUntil:dkey(dayStart(new Date(),1))});
+    d.style.marginInlineStart="auto"; r.append(n,d); c.append(a,b,s,r); box.appendChild(c);
+  }
+}
+function drawProjects(){
+  for(const [id,edit] of [["projects",false],["projectsS",true]]){
+    const U = $(id);
+    if(!projects){emptyMsg(U,"Loading…");continue}
+    U.replaceChildren();
+    if(!projects.length){emptyMsg(U,edit?"No projects yet. Add one, like the garden or a repair.":"Nothing on the go right now.");continue}
+    const order = [...projects].sort((a,b)=>(a.finished-b.finished)||((W[b.importance]||2)-(W[a.importance]||2))||String(a.name).localeCompare(b.name));
+    for(const p of order){
+      if(!edit && p.finished) continue;
+      const el = li(p.kind||"Project", p.name, `${p.next?`Next: ${p.next}. `:""}${dueWords(p)?dueWords(p)[0].toUpperCase()+dueWords(p).slice(1)+". ":""}${p.finished?"Finished.":lastWords(p)}${p.when&&p.when!=="any"?`. Nudges in the ${p.when}`:""}`, p.finished?"fin":"");
+      el.firstChild.classList.add("kind");
+      if(edit){
+        el.tabIndex = 0; el.setAttribute("role","button"); el.style.cursor="pointer";
+        el.onclick = ()=>openEdit(p);
+        el.onkeydown = e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault();openEdit(p)} };
+      } else el.style.cursor="default";
+      U.appendChild(el);
+    }
+  }
+}
+const strip = p => {const {id,...rest}=p;return rest};
+async function saveP(id, data){
+  if(!db) return;
+  try{ await db.doc("projects/"+id).set(data); }
+  catch(e){ $("projNote").textContent="Couldn't save that. Try again in a moment."; }
+}
+let editing = null;
+function openEdit(p){
+  editing = p || null;
+  $("pTitle").textContent = p ? "Edit project" : "New project";
+  $("pName").value = p ? p.name||"" : "";
+  $("pNext").value = p ? p.next||"" : "";
+  $("pKind").value = p ? p.kind||"Other" : "Housework";
+  $("pImp").value = p ? p.importance||"normal" : "normal";
+  $("pEvery").value = String(p ? (+p.every||0) : 0);
+  $("pFin").checked = !!(p && p.finished);
+  $("pWhen").value = p ? p.when||"any" : "any";
+  $("pDue").value = p ? p.due||"" : "";
+  $("pDel").hidden = !p;
+  $("pdlg").showModal();
+}
+$("addp").onclick = ()=>openEdit(null);
+$("pCancel").onclick = ()=>$("pdlg").close();
+$("pDel").onclick = async ()=>{
+  if(!editing||!db) return;
+  if($("pDel").dataset.sure!=="1"){ $("pDel").dataset.sure="1"; $("pDel").textContent="Tap again to delete"; return; }
+  $("pDel").dataset.sure=""; $("pDel").textContent="Delete";
+  try{ await db.doc("projects/"+editing.id).delete(); }catch(e){}
+  $("pdlg").close();
+};
+$("pform").addEventListener("submit",ev=>{
+  ev.preventDefault();
+  const name = $("pName").value.trim(); if(!name) return;
+  const base = editing ? strip(editing) : {lastDone:"",snoozeUntil:""};
+  const id = editing ? editing.id : "p"+Date.now().toString(36);
+  saveP(id,{...base,name,next:$("pNext").value.trim(),kind:$("pKind").value,importance:$("pImp").value,every:+$("pEvery").value,when:$("pWhen").value,due:$("pDue").value||"",finished:$("pFin").checked});
+  $("pDel").dataset.sure=""; $("pDel").textContent="Delete";
+  $("pdlg").close();
+});
+
+claude.use("db").then(d=>{
+  if(!d){ projects=[]; drawProjects(); $("projNote").textContent="Projects can't be saved here. Sign in first."; return; }
+  db = d;
+  const to = setTimeout(()=>{ if(!projects) $("projNote").textContent="Projects are taking a while to load."; },10000);
+  db.collection("projects").onSnapshot(snap=>{
+    clearTimeout(to); $("projNote").textContent="";
+    projects = snap.docs.map(s=>({id:s.id,...s.data()}));
+    drawProjects(); drawNudges();
+  }, ()=>{ clearTimeout(to); $("projNote").textContent="Projects couldn't load."; });
+}).catch(()=>{});
+
+/* ---- briefing text ---- */
+function briefing(){
+  const n = new Date(), p = partOfDay(n.getHours()), {today,tomorrow} = split();
+  const left = today.filter(e=>!e.end || e.end>n);
+  const say = e => e.allDay ? e.title : `${e.title} at ${timeWords(e.start)}${e.where?`, at ${e.where}`:""}`;
+  let s = `Good ${p}, ${NAME}. It's ${dateWords(n)}, ${timeWords(n)} in the ${p}. `;
+  if(!events) s += "I'm still loading your calendar. ";
+  else if(!left.length) s += today.length ? "That's everything done for today. " : "There's nothing on your calendar today. ";
+  else s += `Still to come today: ${left.map(say).join(". ")}. `;
+  if(events && tomorrow.length) s += `Tomorrow: ${tomorrow.map(say).join(". ")}. `;
+  const nd = pickNudges();
+  if(nd.length) s += `A gentle nudge: ${nd.map(p=>p.next||p.name).join(", and maybe ")}, if you feel up to it. `;
+  if(mails && mails.length) s += `You have ${mails.length} new email${mails.length>1?"s":""}, from ${[...new Set(mails.map(m=>m.from))].slice(0,4).join(", ")}.`;
+  if(usingSample) s += " This is sample information for testing.";
+  return s;
+}
+
+/* ---- speech ---- */
+let tts = null, speaking = false;
+function setSpeaking(v){
+  speaking = v;
+  $("readlbl").textContent = v ? "Stop reading" : "Read my day to me";
+  $("stopAll").hidden = !v;
+}
+async function speak(text){
+  if(tts){
+    try{ setSpeaking(true); await tts.speak(text,{rate:0.9}); }
+    catch(e){}
+    finally{ setSpeaking(false); }
+    return;
+  }
+  try{
+    const u = new SpeechSynthesisUtterance(text); u.rate=0.95;
+    try{
+      const vs = speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+      const v = vs.find(v=>/natural|premium|enhanced|siri/i.test(v.name)) || vs.find(v=>v.lang==="en-AU") || vs.find(v=>v.lang==="en-US") || vs[0];
+      if(v){ u.voice=v; u.lang=v.lang; }
+    }catch(e){}
+    u.onend = u.onerror = ()=>setSpeaking(false);
+    speechSynthesis.cancel(); speechSynthesis.speak(u); setSpeaking(true);
+  }catch(e){}
+}
+function stopSpeak(){ try{tts&&tts.stop()}catch(e){} try{speechSynthesis.cancel()}catch(e){} setSpeaking(false); }
+$("stopAll").addEventListener("click", stopSpeak);
+$("read").addEventListener("click",()=> speaking ? stopSpeak() : speak(briefing()));
+
+/* ---- connect ---- */
+let mcp = null;
+function status(t){$("status").textContent=t}
+function calInput(){const n=new Date();return {startTime:localISO(dayStart(n)),endTime:localISO(dayStart(n,2)),orderBy:"startTime",pageSize:50}}
+
+function useSample(){usingSample=true;events=sampleEvents();mails=false;drawEvents();drawMail();status("Showing sample entries: calendar and email aren't connected here.")}
+
+(async()=>{
+  claude.use("tts").then(t=>{tts=t}).catch(()=>{});
+  claude.use("dictation").then(d=>{
+    if(d) setupMic(d);
+    else $("voiceInfo").textContent = "This browser can't listen directly, so Talk to me will point to the keyboard's microphone key instead. Direct listening works in Safari on an iPhone, and in Chrome or Edge on a computer.";
+  }).catch(()=>{});
+  claude.use("sample").then(async s=>{
+    sample=s; if(!s){ $("vis").hidden=true; return; }
+    try{ canSee = !!(await s.limits()).images; }catch(e){ canSee=false; }
+    if(!canSee) $("vis").hidden=true;
+  }).catch(()=>{});
+  try{ mcp = await claude.use("mcp"); }catch(e){ mcp=null }
+  if(!mcp){ useSample(); return; }
+  status("Connected. Updates every 10 minutes.");
+  mcp.watchTool(CAL,"list_events",calInput(),ev=>{
+    if(ev.type==="data"){ usingSample=false; events=normEvents(ev.result&&ev.result.payload); drawEvents(); }
+    else if(ev.type==="error" && !events){ usingSample=true; events=sampleEvents(); drawEvents(); status("Calendar couldn't load, showing sample entries."); }
+  },{refetchInterval:600000});
+  mcp.watchTool(MAIL,"search_threads",{query:"in:inbox is:unread category:primary newer_than:1d",view:"THREAD_VIEW_SUMMARY",pageSize:10},ev=>{
+    if(ev.type==="data"){ mails=normMail(ev.result&&ev.result.payload); drawMail(); }
+    else if(ev.type==="error" && mails===null){ mails=false; drawMail(); }
+  },{refetchInterval:600000});
+})();
+
+/* ---- ask ---- */
+let sample = null, askCtl = null, hist = [], lastAsk = 0;
+async function callTool(server, tool, input){
+  const r = await mcp.callTool(server, tool, input);
+  const p = r && r.payload !== undefined ? r.payload : r;
+  const s = JSON.stringify(p); return s.length>12000 ? s.slice(0,12000) : s;
+}
+async function ask(q){
+  const A = $("answer"); A.hidden=false;
+  if(!sample){ A.textContent="Asking isn't set up yet. Family need to add the Claude key in Vercel."; return; }
+  if(askCtl) askCtl.abort(); askCtl = new AbortController();
+  A.textContent="Thinking…";
+  const n = new Date();
+  const ctx = `Today is ${dateWords(n)} ${n.getFullYear()}, local time ${timeWords(n)}, time zone ${tz}.
+Calendar already loaded for today and tomorrow: ${JSON.stringify((events||[]).map(e=>({title:e.title,where:e.where,start:e.start.toString(),allDay:!!e.allDay})))}
+New unread email: ${JSON.stringify(mails||[])}
+Projects on the go (importance high/normal/low, lastDone date, due date): ${JSON.stringify((projects||[]).filter(p=>!p.finished).map(p=>({name:p.name,kind:p.kind,next:p.next,importance:p.importance,lastDone:p.lastDone||"never",due:p.due||""})))}
+Today's gentle nudges: ${JSON.stringify(pickNudges().map(p=>p.next||p.name))}`;
+  const tools = mcp && !usingSample ? [
+    {name:"get_events",description:"List Google Calendar events between two local times. Use for dates beyond today and tomorrow.",
+     inputSchema:{type:"object",properties:{startTime:{type:"string",description:"Local ISO time, no Z, e.g. 2026-12-15T00:00:00"},endTime:{type:"string"}},required:["startTime","endTime"]},
+     execute:i=>callTool(CAL,"list_events",{startTime:i.startTime,endTime:i.endTime,orderBy:"startTime",pageSize:50})},
+    {name:"search_email",description:"Search Gmail with Gmail query syntax, e.g. 'from:adam newer_than:7d'. Returns subjects, senders and snippets.",
+     inputSchema:{type:"object",properties:{query:{type:"string"}},required:["query"]},
+     execute:i=>callTool(MAIL,"search_threads",{query:i.query,view:"THREAD_VIEW_MINIMAL",pageSize:10})},
+  ] : [];
+  if(Date.now()-lastAsk > 10*60e3) hist = [];
+  lastAsk = Date.now();
+  const earlier = hist.length ? `\nEarlier in this conversation:\n${hist.map(h=>`They asked: ${h.q}\nYou said: ${h.a}`).join("\n")}\n` : "";
+  const prompt = `You are a helper on ${NAME}'s start page. Talk to them as a capable adult: plain, direct and friendly, like a helpful neighbour. They may forget things, so repeating an answer is fine, but don't comment on that.
+Don't reassure or soothe unless they say they're upset. Avoid phrases like "don't worry", "no problem at all", "there's nothing wrong", "great question" or "you're doing great".
+How to answer: two to four short, plain sentences that sound natural read aloud. No markdown, lists or symbols. Use times like "2pm".
+How-to questions (sending an email, finding a photo, using the phone or computer): give only the first one or two steps, described by what they will see on screen, then say "Tell me when you've done that and I'll give you the next step." Use the devices and apps named in their notes; if unknown, ask which one in one short question.
+Calendar, email and projects: use the data and tools below. Never invent appointments, emails, people, phone numbers or addresses. If a detail isn't in their notes or data, say so.
+General questions: answer from general knowledge. If it depends on today's news, weather or prices, say you can't check that from here.
+This page has a Messages section further down, with "Send a quick email" for these people: ${contacts.map(c=>c.name).join(", ")||"nobody yet"}. If they want to email one of them, tell them to tap Messages at the top, then the person's name. Only give an email address if it's in that list or their notes.
+If they say they're confused or upset, keep it calm and practical and suggest ringing a family member named in their notes.
+About ${NAME}: ${NOTES || "nothing added yet"}
+${ctx}
+${earlier}
+${photo?`They have attached a photo, taken with their phone camera or a screenshot of their screen. Answer about what's in it. Say where things are in plain words (top right, the blue button that says Send). If it's blurry or you can't see what they're asking about, say so kindly and ask them to take another photo. If it shows a medicine, a letter about money, or a message asking for passwords or payment, read it carefully, and suggest checking with family before acting.`:""}
+Their question now: ${q}`;
+  try{
+    const opts = {tools,signal:askCtl.signal,cache:false};
+    if(photo && canSee) opts.images=[photo];
+    const r = await sample(prompt,{...opts,onText:({text})=>{A.textContent=text}});
+    A.textContent = r.text; speak(r.text);
+    hist.push({q,a:r.text}); if(hist.length>4) hist.shift();
+  }catch(e){
+    if(e && e.name==="AbortError") return;
+    A.textContent = e && e.code==="rate_limited" ? "Too many questions just now. Try again in a minute." :
+      e && e.code==="not_granted" ? "Asking is turned off for this page." : "Sorry, that didn't work. Try asking again.";
+  }
+}
+$("askform").addEventListener("submit",ev=>{ev.preventDefault();const q=$("q").value.trim();if(q) ask(q)});
+
+/* ---- visual assist ---- */
+let photo = null, photoURL = "", canSee = false;
+async function shrink(file){
+  try{
+    const bmp = await createImageBitmap(file);
+    const k = Math.min(1, 1400/Math.max(bmp.width,bmp.height));
+    const c = document.createElement("canvas"); c.width=Math.round(bmp.width*k); c.height=Math.round(bmp.height*k);
+    c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+    return await new Promise(r=>c.toBlob(b=>r(b||file),"image/jpeg",0.85));
+  }catch(e){ return file; }
+}
+async function setPhoto(file){
+  if(!file || !/^image\//.test(file.type)) return;
+  photo = await shrink(file);
+  if(photoURL) URL.revokeObjectURL(photoURL);
+  photoURL = URL.createObjectURL(photo);
+  $("shotimg").src = photoURL; $("shot").hidden = false;
+  hist = [];
+  const q = $("q").value.trim();
+  if(q) ask(q); else { $("q").focus(); }
+}
+function clearPhoto(){ photo=null; if(photoURL) URL.revokeObjectURL(photoURL); photoURL=""; $("shot").hidden=true; $("cam").value=""; }
+let camStream = null;
+async function openCamera(){
+  if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){ $("cam").click(); return; }
+  try{
+    camStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
+    $("camvid").srcObject = camStream; $("camv").hidden = false;
+  }catch(e){ $("cam").click(); }
+}
+function closeCamera(){ if(camStream) camStream.getTracks().forEach(t=>t.stop()); camStream=null; $("camv").hidden=true; }
+$("camYes").onclick = ()=>{
+  const v=$("camvid"); if(!v.videoWidth) return;
+  const c=document.createElement("canvas"); c.width=v.videoWidth; c.height=v.videoHeight;
+  c.getContext("2d").drawImage(v,0,0);
+  c.toBlob(b=>{ closeCamera(); if(b) setPhoto(new File([b],"photo.jpg",{type:"image/jpeg"})); },"image/jpeg",0.9);
+};
+$("camNo").onclick = closeCamera;
+$("vis").onclick = ()=>{ stopSpeak(); openCamera(); };
+$("cam").onchange = e=>{ const f=e.target.files&&e.target.files[0]; if(f) setPhoto(f); };
+$("shotx").onclick = clearPhoto;
+document.addEventListener("paste", e=>{
+  const it = [...(e.clipboardData?.items||[])].find(i=>i.type.startsWith("image/"));
+  if(it){ e.preventDefault(); setPhoto(it.getAsFile()); }
+});
+
+/* ---- mic ---- */
+function voiceNote(extra){
+  $("voiceInfo").textContent = "The microphone is available in this window. " + (extra||"Go to Help me and tap Talk to me to test it.");
+}
+function setupMic(d){
+  voiceNote();
+  const talk = $("mTalk");
+  let on=false, heard="", guess="", finishing=null;
+  const show = ()=>{ $("q").value = (heard + (guess ? (heard?" ":"") + guess : "")).trim(); };
+  d.onPartial(({text})=>{ if(!on) return; guess = text||""; show(); });
+  d.onFinal(({text})=>{ if(text && text.trim()) heard = (heard ? heard+" " : "") + text.trim(); guess=""; show(); });
+  const finish = reason=>{
+    clearTimeout(finishing);
+    finishing = setTimeout(()=>{
+      show();
+      const q = $("q").value.trim();
+      if(q) ask(q);
+      else { $("answer").textContent = `I didn't catch anything${reason&&reason!=="stopped"?` (${reason})`:""}. Tap Talk to me and try again, or type your question.`; voiceNote(`Last try: nothing was heard${reason?`, reason "${reason}"`:""}.`); }
+    }, 700);
+  };
+  d.onState(({state,reason})=>{
+    const was = on; on = state==="listening";
+    if(on) $("answer").textContent="Listening. Tap the button again when you're done.";
+    talk.classList.toggle("on",on);
+    $("talklbl").textContent = on?"I'm done":"Talk to me";
+    if(was && !on) finish(reason);
+  });
+  talk.onclick = ()=>{
+    if(on){ d.stop().catch(()=>{}); return; }
+    stopSpeak(); clearTimeout(finishing); heard=""; guess=""; $("q").value="";
+    const A=$("answer"); A.hidden=false; A.textContent="Starting the microphone…";
+    d.start().catch(e=>{
+      const c = (e && (e.code||e.message)) || "unknown";
+      A.textContent = c==="not_granted" ? "The microphone is switched off for this page. Type your question instead, or use the microphone key on your keyboard." :
+        c==="dismissed" ? "The microphone request was closed. Tap Talk to me to try again." :
+        c==="busy" ? "The microphone is busy. If you're on a voice call with Claude, end the call and try again." :
+        `The microphone didn't start (${c}). Type your question instead.`;
+      voiceNote(`Last try failed with "${c}".`);
+    });
+  };
+}
+// until (or unless) the microphone is available here: point to the keyboard mic
+$("mTalk").onclick = ()=>{
+  const A=$("answer"); A.hidden=false;
+  A.textContent = "Tap the box below, then the microphone key on your keyboard, and say your question. Then tap Ask.";
+  $("q").focus();
+};
+$("mType").onclick = ()=>{ $("q").focus(); $("askform").scrollIntoView({behavior:"smooth",block:"center"}); };
+
+/* ---- tabs ---- */
+function showTab(id){
+  for(const t of document.querySelectorAll(".tab")) t.hidden = t.id!==id;
+  for(const b of document.querySelectorAll("#tabs button")) b.setAttribute("aria-selected", String(b.dataset.tab===id));
+  window.scrollTo(0,0);
+}
+for(const b of document.querySelectorAll("#tabs button")) b.onclick = ()=>showTab(b.dataset.tab);
+
+/* ---- contacts ---- */
+let contacts = [], pick = null;
+const emailOf = s => { const m = String(s||"").match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i); return m ? m[0].toLowerCase() : ""; };
+function drawContacts(){
+  const S = $("contactsS"); S.replaceChildren();
+  if(!contacts.length) emptyMsg(S,"Nobody added yet.");
+  for(const c of contacts){
+    const el = li(c.name, c.email, "");
+    const x = document.createElement("button"); x.type="button"; x.className="b2"; x.textContent="Remove"; x.style.marginTop="8px";
+    x.onclick = async ()=>{ if(x.dataset.sure!=="1"){x.dataset.sure="1";x.textContent="Tap again to remove";return} try{await db.doc("contacts/"+c.id).delete()}catch(e){} };
+    el.lastChild.appendChild(document.createElement("br")); el.lastChild.appendChild(x);
+    S.appendChild(el);
+  }
+  const P = $("people"); P.replaceChildren();
+  if(!contacts.length){ const p=document.createElement("p"); p.className="empty"; p.textContent="No one to email yet. Family can add people in Settings."; P.appendChild(p); }
+  if(pick && !contacts.find(c=>c.id===pick.id)) pick=null;
+  if(!pick && contacts.length===1) pick=contacts[0];
+  for(const c of contacts){
+    const b = document.createElement("button"); b.type="button"; b.textContent=c.name;
+    b.setAttribute("aria-pressed", String(!!pick && pick.id===c.id));
+    b.onclick = ()=>{ pick=c; $("cCheck").hidden=true; drawContacts(); };
+    P.appendChild(b);
+  }
+}
+$("kAdd").onclick = async ()=>{
+  const name=$("kName").value.trim(), email=emailOf($("kEmail").value);
+  if(!name || !email || email!==$("kEmail").value.trim().toLowerCase()){ $("kMsg").textContent="Please enter a name and one valid email address."; return; }
+  if(!db){ $("kMsg").textContent="People can't be saved here. Sign in first."; return; }
+  try{ await db.doc("contacts/c"+Date.now().toString(36)).set({name,email}); $("kName").value=""; $("kEmail").value=""; $("kMsg").textContent=`Added ${name}.`; }
+  catch(e){ $("kMsg").textContent="Couldn't save. Try again in a moment."; }
+};
+claude.use("db").then(d=>{
+  if(!d){ drawContacts(); return; }
+  d.collection("contacts").onSnapshot(s=>{ contacts = s.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>String(a.name).localeCompare(b.name)); drawContacts(); },()=>{});
+}).catch(()=>{});
+
+/* ---- email reader ---- */
+let reading = null, readCtl = null;
+function lastMessage(payload){
+  const msgs = findArray(payload,["messages"]);
+  return msgs[msgs.length-1] || {};
+}
+async function openMail(m){
+  const R=$("reader"); R.hidden=false; stopSpeak();
+  $("rFrom").textContent = `From ${m.from}`; $("rSubj").textContent = m.subject;
+  $("rSum").textContent = "Reading it…"; $("rFull").hidden=true; $("rFull").textContent=""; $("rShow").textContent="Show the whole email"; $("rReply").hidden=true;
+  R.scrollIntoView({behavior:"smooth",block:"nearest"});
+  reading = {m, text:"", sender:"", threadId:m.id, summary:""};
+  const me = reading;
+  try{
+    const raw = await mcp.callTool(MAIL,"get_thread",{threadId:m.id,messageFormat:"PLAIN_TEXT"});
+    const last = lastMessage(raw && raw.payload !== undefined ? raw.payload : raw);
+    if(me!==reading) return;
+    me.text = String(last.plaintextBody || last.snippet || "").trim();
+    me.sender = emailOf(typeof last.sender==="object" ? (last.sender.email||"") : last.sender);
+    $("rFull").textContent = me.text || "(This email has no text.)";
+    const c = contacts.find(c=>c.email===me.sender);
+    if(c){ $("rReply").hidden=false; $("rReply").textContent=`Reply to ${c.name}`; me.contact=c; }
+  }catch(e){
+    $("rSum").textContent = "Sorry, I couldn't open that email."; return;
+  }
+  if(!sample){ me.summary = me.text.slice(0,600); $("rSum").textContent = me.summary; return; }
+  if(readCtl) readCtl.abort(); readCtl = new AbortController();
+  try{
+    const r = await sample(`Explain this email to ${NAME} in two or three plain, direct sentences that sound natural read aloud. Start with who it's from. If it asks for money, passwords, bank or card details, gift cards, or urgent action, or it looks like a scam, say that clearly first and suggest checking with family before doing anything. If it's just advertising or a newsletter, say so in one sentence. No markdown.
+From: ${m.from}
+Subject: ${m.subject}
+Email text:
+${me.text.slice(0,8000)}`,{signal:readCtl.signal,cache:false,modelTier:"quick",onText:({text})=>{ if(me===reading) $("rSum").textContent=text }});
+    if(me!==reading) return;
+    me.summary = r.text; $("rSum").textContent = r.text; speak(r.text);
+  }catch(e){ if(me===reading && !(e&&e.name==="AbortError")) { me.summary=me.text.slice(0,600); $("rSum").textContent = me.summary; } }
+}
+$("rAgain").onclick = ()=>{ if(reading && reading.summary) speak(reading.summary); };
+$("rShow").onclick = ()=>{ const f=$("rFull"); f.hidden=!f.hidden; $("rShow").textContent = f.hidden?"Show the whole email":"Hide the whole email"; };
+$("rClose").onclick = ()=>{ $("reader").hidden=true; reading=null; stopSpeak(); };
+$("rReply").onclick = ()=>{
+  if(!reading||!reading.contact) return;
+  pick = reading.contact; drawContacts();
+  replyTo = {threadId:reading.threadId, subject:reading.m.subject};
+  $("cMsg").textContent = `Replying to ${pick.name} about "${reading.m.subject}".`;
+  $("composer").scrollIntoView({behavior:"smooth",block:"start"}); $("cText").focus();
+};
+
+/* ---- quick email ---- */
+let replyTo = null, sending = false;
+$("cTidy").onclick = async ()=>{
+  const t=$("cText").value.trim(); if(!t){ $("cMsg").textContent="Write a few words first, then I can help word it."; return; }
+  if(!sample){ $("cMsg").textContent="That help isn't available here."; return; }
+  $("cMsg").textContent="Tidying it up…";
+  try{
+    const r = await sample(`Tidy this short email from ${NAME}${pick?` to ${pick.name}`:""}. Fix spelling and make it read clearly, but keep their words, meaning and warmth. Don't add facts, promises or a subject line. Keep it short. Return only the email text, ending with "${NAME}" on its own line if there's no sign-off.
+Their text: ${t}`,{cache:false,modelTier:"quick"});
+    $("cText").value = r.text.trim(); $("cMsg").textContent="Here's a tidier version. Change anything you like.";
+  }catch(e){ $("cMsg").textContent="That didn't work. Your words are still there."; }
+};
+$("cGo").onclick = ()=>{
+  const t=$("cText").value.trim();
+  if(!pick){ $("cMsg").textContent="First tap the name of the person you're writing to."; return; }
+  if(!t){ $("cMsg").textContent="Write your message first."; return; }
+  if(!mcp || usingSample){ $("cMsg").textContent="Email isn't connected here, so I can't send."; return; }
+  $("cTo").textContent = `This will go to ${pick.name} (${pick.email}).`;
+  $("cBody").textContent = t;
+  $("cCheck").hidden=false; $("cMsg").textContent="";
+  $("cCheck").scrollIntoView({behavior:"smooth",block:"nearest"});
+};
+$("cNo").onclick = ()=>{ $("cCheck").hidden=true; $("cText").focus(); };
+$("cYes").onclick = async ()=>{
+  if(sending || !pick) return;
+  const t=$("cText").value.trim(); if(!t) return;
+  sending=true; $("cYes").disabled=true; $("cMsg").textContent="Sending…";
+  const input = {to:[pick.email], body:t, subject: replyTo ? (/^re:/i.test(replyTo.subject)?replyTo.subject:"Re: "+replyTo.subject) : `A quick note from ${NAME}`};
+  if(replyTo) input.replyThreadId = replyTo.threadId;
+  try{
+    await mcp.callTool(MAIL,"send_message",input);
+    $("cMsg").textContent = `Sent to ${pick.name}.`; speak(`Done. Your email has gone to ${pick.name}.`);
+    $("cText").value=""; $("cCheck").hidden=true; replyTo=null;
+  }catch(e){
+    $("cMsg").textContent = "It didn't send. Nothing went out. Try again in a minute, or ask family for help.";
+  }finally{ sending=false; $("cYes").disabled=false; }
+};
+
+/* ---- settings ---- */
+let notesDirty = false;
+$("aName").oninput = $("aNotes").oninput = ()=>{ notesDirty = true; };
+function fillAbout(){ if(notesDirty) return; $("aName").value = NAME; $("aNotes").value = NOTES; }
+function route(){
+  const s = location.hash === "#settings";
+  $("home").hidden = s; $("settings").hidden = !s;
+  if(s) fillAbout();
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange", route);
+$("aSave").onclick = async ()=>{
+  const name=$("aName").value.trim()||NAME, notes=$("aNotes").value.trim();
+  NAME=name; NOTES=notes; notesDirty=false; drawHero();
+  if(!db){ $("aMsg").textContent="Saved for now, but it can't be kept here. Sign in first."; return; }
+  try{ await db.doc("settings/profile").set({name,notes}); $("aMsg").textContent="Saved."; }
+  catch(e){ $("aMsg").textContent="Couldn't save. Try again in a moment."; }
+};
+claude.use("db").then(d=>{
+  if(!d) return;
+  d.doc("settings/profile").onSnapshot(s=>{
+    if(!s.exists) return;
+    const v=s.data(); NAME=v.name||NAME; NOTES=v.notes||""; drawHero(); fillAbout();
+  },()=>{});
+}).catch(()=>{});
+
+/* suggest notes from email + calendar: drafted for a person to check, never saved by itself */
+$("aLearn").onclick = async ()=>{
+  const M = $("aMsg"), btn = $("aLearn");
+  if(!sample){ M.textContent="This needs Claude, which isn't available in this window."; return; }
+  if(!mcp || usingSample){ M.textContent="Email and calendar aren't connected here, so there's nothing to learn from."; return; }
+  btn.disabled = true; M.textContent = "Reading your recent email and calendar. This can take a minute or two…";
+  const n = new Date();
+  const tools = [
+    {name:"search_email",description:"Search Gmail with Gmail query syntax, e.g. 'in:sent newer_than:90d'. Returns thread ids, subjects, senders and snippets. Addresses in these previews may be altered: never copy an address from here.",
+     inputSchema:{type:"object",properties:{query:{type:"string"}},required:["query"]},
+     execute:i=>callTool(MAIL,"search_threads",{query:i.query,view:"THREAD_VIEW_MINIMAL",pageSize:20})},
+    {name:"read_thread",description:"Read one email thread in full by its thread id. Copy email addresses only from the sender and recipient fields here.",
+     inputSchema:{type:"object",properties:{threadId:{type:"string"}},required:["threadId"]},
+     execute:i=>callTool(MAIL,"get_thread",{threadId:i.threadId,messageFormat:"PLAIN_TEXT"})},
+    {name:"get_events",description:"List Google Calendar events between two local times (ISO, no Z).",
+     inputSchema:{type:"object",properties:{startTime:{type:"string"},endTime:{type:"string"}},required:["startTime","endTime"]},
+     execute:i=>callTool(CAL,"list_events",{startTime:i.startTime,endTime:i.endTime,orderBy:"startTime",pageSize:100})},
+  ];
+  const prompt = `Today is ${dateWords(n)} ${n.getFullYear()}. Look through ${NAME}'s recent email (sent mail is the best guide to who matters to them) and calendar (the last 60 days and the next 30), then draft short notes that will help a helper answer their everyday questions, like "how do I email my son?" or "when is my next appointment?".
+Include: the people they're in touch with most, family first, with how they're related only if an email makes it clear; each person's email address copied exactly from a full thread; a phone number only if that person wrote it in their own email signature; regular routines and recurring appointments; which email and calendar they use (Gmail and Google Calendar).
+Leave out: passwords, bank or account numbers, money matters, and anyone they've only had one or two automated emails from.
+Only write what you actually saw. Put "(check)" after anything you're unsure of.
+Format: plain sentences, one fact per line, no headings or bullets, under 160 words.
+These are their current notes, don't repeat them: ${NOTES || "none yet"}`;
+  try{
+    const r = await sample(prompt,{tools,cache:false,modelTier:"default"});
+    const cur = $("aNotes").value.trim();
+    $("aNotes").value = (cur ? cur + "\n\nSuggested from email and calendar:\n" : "") + r.text.trim();
+    notesDirty = true;
+    M.textContent = "Here's a draft. Read it, fix or delete anything wrong, then tap Save. Nothing is saved until you do.";
+    $("aNotes").focus();
+  }catch(e){
+    M.textContent = e && e.code==="rate_limited" ? "Too many requests just now. Try again in a few minutes." : "That didn't work. Try again in a moment.";
+  }finally{ btn.disabled = false; }
+};
+
+drawHero(); drawEvents(); drawMail();
+drawProjects(); route();
+setInterval(()=>{drawHero();drawEvents();drawNudges()},60000);
+}
+</script>
+</body>
+</html>

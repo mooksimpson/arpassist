@@ -20,7 +20,8 @@ export default async function handler(req, res) {
       const ok = new Set(Object.values(store.contacts || {}).map(c => String(c.email).toLowerCase()));
       const to = [].concat(input.to || []).map(s => String(s).toLowerCase().trim());
       if (!to.length || to.some(a => !ok.has(a))) return res.status(403).json({ error: "not_a_contact" });
-      payload = await sendMessage(user.rt, { ...input, to });
+      const body = String(input.body || "").replace(/\s+$/, "") + "\n\n(sent via arpassist)";
+      payload = await sendMessage(user.rt, { ...input, to, body });
     } else return res.status(400).json({ error: "unknown_tool" });
     res.json({ payload });
   } catch (e) {

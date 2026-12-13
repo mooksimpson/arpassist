@@ -41,9 +41,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 </style>
 <nav id="tabs"><div class="wrap"><div class="row" role="tablist" aria-label="Sections">
   <button type="button" role="tab" id="tb-on" data-tab="t-on" aria-selected="true">What's on</button>
+  <button type="button" role="tab" id="tb-notes" data-tab="t-notes" aria-selected="false">Notes</button>
   <button type="button" role="tab" id="tb-help" data-tab="t-help" aria-selected="false">Help me</button>
   <button type="button" role="tab" id="tb-msg" data-tab="t-msg" aria-selected="false">Comms</button>
-  <button type="button" role="tab" id="tb-notes" data-tab="t-notes" aria-selected="false">Notes</button>
 </div><div id="soon" hidden role="status"></div></div></nav>
 <div id="managing" hidden style="background:#c0392b;color:#fff;font-weight:700;text-align:center;padding:8px 12px;font-size:16px"></div>
 <div class="tab" id="t-on" role="tabpanel" aria-labelledby="tb-on">
@@ -175,6 +175,16 @@ dialog .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
 #mic.on{background:var(--sun);color:#1a0d00;border-color:var(--sun)}
 #answer{margin-top:16px;font-size:21px;background:var(--card);border-radius:16px;padding:16px 18px;white-space:pre-wrap}
 .hint{color:var(--soft);font-size:15px;margin:10px 0 0}
+#uSum h3{font-family:var(--serif);font-weight:400;font-size:20px;margin:18px 0 6px}
+#uSum ul{margin:0;padding-left:20px}
+#uSum li{margin:3px 0}
+#uSum .stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+#uSum .stat div{background:var(--card);border-radius:12px;padding:10px 12px}
+#uSum .stat b{display:block;font-family:var(--display);font-weight:400;font-size:28px;line-height:1.1}
+#asked{color:var(--soft);font-size:15px;margin:16px 0 -8px}
+#act{margin-top:12px}
+#sdlg textarea{width:100%;min-height:150px;font:inherit;font-size:18px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-top:10px}
+#sTo{color:var(--soft);margin:4px 0 0}
 #modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
 .mode{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:120px;padding:12px 8px;background:var(--card);color:var(--ink);border:2px solid var(--line);font-weight:700;font-size:19px;line-height:1.15;text-align:center}
 .mode svg{width:36px;height:36px}
@@ -206,7 +216,9 @@ dialog .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
     <button id="go" type="submit">Ask</button>
   </form>
   <p class="hint">Try "How do I email Mark?" or "What's on next week?"</p>
+  <p id="asked" hidden></p>
   <div id="answer" hidden aria-live="polite"></div>
+  <div id="act" hidden class="btns"></div>
 </div></section>
 </div>
 <div class="tab" id="t-msg" role="tabpanel" aria-labelledby="tb-msg" hidden>
@@ -321,6 +333,14 @@ dialog .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
   <h1>Settings</h1>
   <p class="hint">For family. Changes here are saved online and show on every device.</p>
 
+  <section class="blk" id="usage" hidden>
+    <h2>How it's being used</h2>
+    <p class="hint" id="uWho"></p>
+    <div id="uSum"></div>
+    <div class="btns"><button id="uLoad" class="b2" type="button">Refresh</button><button id="uIdeas" class="b1" type="button" style="margin-inline-start:auto">Suggest improvements</button></div>
+    <div id="uIdeasOut" style="white-space:pre-wrap;margin-top:14px"></div>
+  </section>
+
   <section class="blk" id="manage" hidden>
     <h2>Whose details?</h2>
     <p class="hint">You can look after someone else's projects, notes, key people and settings from here. Calendar and email always stay your own.</p>
@@ -374,6 +394,17 @@ dialog .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
 
 
 
+<dialog id="sdlg">
+  <h2 id="sTitle">Send a message</h2>
+  <p id="sTo"></p>
+  <textarea id="sText" aria-label="Your message"></textarea>
+  <p id="sMsg" class="sample">"(sent via arpassist)" is added at the end.</p>
+  <div class="btns">
+    <button id="sCancel" class="b2" type="button">Cancel</button>
+    <a id="sSms" class="b2" style="display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border-radius:10px;text-decoration:none;color:var(--ink)">Send as a text</a>
+    <button id="sEmail" class="b1" type="button" style="margin-inline-start:auto">Send email</button>
+  </div>
+</dialog>
 <dialog id="pjdlg">
   <h2 id="pjName"></h2>
   <p id="pjMeta"></p>
@@ -545,6 +576,21 @@ let NAME = "", NOTES = ""; // set from "What it knows about you"
 const CAL = "Google Calendar", MAIL = "Gmail";
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2,"0");
+
+/* ---- usage log: small events, sent in batches, so family can see what's confusing ---- */
+const usageQ = [];
+const DEV = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints>1 && /Mac/.test(navigator.platform)) ? "phone" : "computer";
+function track(type, d){ usageQ.push({t:Date.now(), type, d: d==null ? "" : String(d).slice(0,300), dev:DEV}); }
+function flushUsage(){
+  if(!usageQ.length) return;
+  const events = usageQ.splice(0);
+  try{ fetch("/api/usage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({events}),keepalive:true}).catch(()=>{}); }catch(e){}
+}
+setInterval(flushUsage, 30000);
+document.addEventListener("visibilitychange", ()=>{ if(document.hidden) flushUsage(); else track("back"); });
+addEventListener("pagehide", flushUsage);
+addEventListener("error", e=>track("page_error", e.message));
+track("open");
 const localISO = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:00`;
 const dayStart = (d,add=0) => new Date(d.getFullYear(), d.getMonth(), d.getDate()+add);
 const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -746,11 +792,12 @@ function drawNudges(){
     const d = document.createElement("button"); d.type="button"; d.className="b1"; d.textContent="Done it";
     const n = document.createElement("button"); n.type="button"; n.className="b2"; n.textContent="Not today";
     d.onclick = ()=>{
+      track("nudge_done", p.name);
       const t = nextTodo(p), today = dkey(new Date());
       const todos = t ? todosOf(p).map(x=>x.id===t.id?{...x,done:true,doneOn:today}:x) : todosOf(p);
       saveP(p.id,{...strip(p),todos,lastDone:today,snoozeUntil:""});
     };
-    n.onclick = ()=>saveP(p.id,{...strip(p),snoozeUntil:dkey(dayStart(new Date(),1))});
+    n.onclick = ()=>track("nudge_not_today", p.name) || saveP(p.id,{...strip(p),snoozeUntil:dkey(dayStart(new Date(),1))});
     d.style.marginInlineStart="auto"; r.append(n,d); c.append(a,b,s,r); box.appendChild(c);
   }
 }
@@ -900,6 +947,13 @@ async function callTool(server, tool, input){
 }
 async function ask(q){
   const A = $("answer"); A.hidden=false;
+  $("q").value = "";
+  $("asked").textContent = `You asked: ${q}`; $("asked").hidden = false;
+  $("act").hidden = true;
+  track("ask", q);
+  const qn = q.toLowerCase().replace(/[^a-z0-9 ]/g,"").trim();
+  if(window.__lastQ && window.__lastQ.q===qn && Date.now()-window.__lastQ.t < 10*60e3) track("asked_again", q);
+  window.__lastQ = {q:qn, t:Date.now()};
   if(!sample){ A.textContent="Asking isn't set up yet. Family need to add the Claude key in Vercel."; return; }
   if(askCtl) askCtl.abort(); askCtl = new AbortController();
   A.textContent="Thinking…";
@@ -928,6 +982,9 @@ How-to questions (sending an email, finding a photo, using the phone or computer
 Calendar, email and projects: use the data and tools below. Never invent appointments, emails, people, phone numbers or addresses. If a detail isn't in their notes or data, say so.
 General questions: answer from general knowledge. If it depends on today's news, weather or prices, say you can't check that from here.
 This page has a Comms tab at the top with Call, Message and Email buttons for these people: ${contacts.map(c=>c.name).join(", ")||"nobody yet"}. If they want to email one of them, tell them to tap Comms at the top, then the person's name. Only give an email address if it's in that list or their notes.
+If they ask you to contact someone, or ask whether to ask someone (for example "should I ask Adam or Mark to fix the gate?"), answer briefly, then on a new line at the very end add exactly one line like this, with nothing after it:
+ACTION {"to":"<a name from the Comms list>","text":"<a short, friendly message written as ${NAME}, in the first person, ready to send>"}
+Only add an ACTION line when a message to one of those people would help. Never mention the ACTION line in your answer.
 If they say they're confused or upset, keep it calm and practical and suggest ringing a family member named in their notes.
 About ${NAME}: ${NOTES || "nothing added yet"}
 ${ctx}
@@ -937,11 +994,15 @@ Their question now: ${q}`;
   try{
     const opts = {tools,signal:askCtl.signal,cache:false};
     if(photo && canSee) opts.images=[photo];
-    const r = await sample(prompt,{...opts,onText:({text})=>{A.textContent=text}});
-    A.textContent = r.text; speak(r.text);
-    hist.push({q,a:r.text}); if(hist.length>4) hist.shift();
+    const r = await sample(prompt,{...opts,onText:({text})=>{A.textContent=text.replace(/\n?ACTION\s*\{[\s\S]*$/,"").trim()}});
+    const m = String(r.text).match(/\n?ACTION\s*(\{[\s\S]*\})\s*$/);
+    const answer = String(r.text).replace(/\n?ACTION\s*\{[\s\S]*$/,"").trim();
+    A.textContent = answer;
+    hist.push({q,a:answer}); if(hist.length>4) hist.shift();
+    if(m){ try{ offerContact(JSON.parse(m[1])); }catch(e){} }
   }catch(e){
     if(e && e.name==="AbortError") return;
+    track("answer_failed", (e&&e.code)||"error");
     A.textContent = e && e.code==="rate_limited" ? "Too many questions just now. Try again in a minute." :
       e && e.code==="not_granted" ? "Asking is turned off for this page." : "Sorry, that didn't work. Try asking again.";
   }
@@ -986,9 +1047,10 @@ $("camYes").onclick = ()=>{
   c.toBlob(b=>{ closeCamera(); if(b) setPhoto(new File([b],"photo.jpg",{type:"image/jpeg"})); },"image/jpeg",0.9);
 };
 $("camNo").onclick = closeCamera;
-$("vis").onclick = ()=>{ stopSpeak(); openCamera(); };
+$("vis").onclick = ()=>{ stopSpeak(); track("visual_assist"); openCamera(); };
 if(!isMobile){
-  $("vis").disabled = true; $("vis").style.opacity = ".45"; $("vis").style.cursor = "default";
+  $("vis").setAttribute("aria-disabled","true"); $("vis").style.opacity = ".45"; $("vis").style.cursor = "default";
+  $("vis").onclick = ()=>{ track("tapped_greyed","visual assist"); const A=$("answer"); A.hidden=false; A.textContent="Visual assist only works on a phone, where it can use the camera."; };
   $("vis").querySelector("span").textContent = "Visual assist (only on mobile)";
 }
 $("cam").onchange = e=>{ const f=e.target.files&&e.target.files[0]; if(f) setPhoto(f); };
@@ -1015,7 +1077,7 @@ function setupMic(d){
       show();
       const q = $("q").value.trim();
       if(q) ask(q);
-      else { $("answer").textContent = `I didn't catch anything${reason&&reason!=="stopped"?` (${reason})`:""}. Tap Talk to me and try again, or type your question.`; voiceNote(`Last try: nothing was heard${reason?`, reason "${reason}"`:""}.`); }
+      else { track("mic_heard_nothing", reason||""); $("answer").textContent = `I didn't catch anything${reason&&reason!=="stopped"?` (${reason})`:""}. Tap Talk to me and try again, or type your question.`; voiceNote(`Last try: nothing was heard${reason?`, reason "${reason}"`:""}.`); }
     }, 700);
   };
   window.__stopListening = ()=>{ if(on){ on=false; d.stop().catch(()=>{}); } };
@@ -1036,7 +1098,7 @@ function setupMic(d){
         c==="dismissed" ? "The microphone request was closed. Tap Talk to me to try again." :
         c==="busy" ? "The microphone is busy. If you're on a voice call with Claude, end the call and try again." :
         `The microphone didn't start (${c}). Type your question instead.`;
-      voiceNote(`Last try failed with "${c}".`);
+      voiceNote(`Last try failed with "${c}".`); track("mic_failed", c);
     });
   };
 }
@@ -1046,10 +1108,11 @@ $("mTalk").onclick = ()=>{
   A.textContent = "Tap the box below, then the microphone key on your keyboard, and say your question. Then tap Ask.";
   $("q").focus();
 };
-$("mType").onclick = ()=>{ $("q").focus(); $("askform").scrollIntoView({behavior:"smooth",block:"center"}); };
+$("mType").onclick = ()=>{ track("type_question_tile"); $("q").focus(); $("askform").scrollIntoView({behavior:"smooth",block:"center"}); };
 
 /* ---- tabs ---- */
 function showTab(id){
+  track("tab", id.replace("t-",""));
   for(const t of document.querySelectorAll(".tab")) t.hidden = t.id!==id;
   for(const b of document.querySelectorAll("#tabs [data-tab]")) b.setAttribute("aria-selected", String(b.dataset.tab===id));
   window.scrollTo(0,0);
@@ -1086,8 +1149,8 @@ function drawContacts(){
     const nm = document.createElement("div"); nm.className="nm"; nm.textContent=c.name;
     const acts = document.createElement("div"); acts.className="acts";
     const tel = telOf(c.phone);
-    const link = (label, href)=>{ const a=document.createElement("a"); a.textContent=label; a.href=href; return a; };
-    const off = label=>{ const s=document.createElement("span"); s.className="off"; s.textContent=label; return s; };
+    const link = (label, href)=>{ const a=document.createElement("a"); a.textContent=label; a.href=href; a.addEventListener("click",()=>track(label.toLowerCase(), c.name)); return a; };
+    const off = label=>{ const s=document.createElement("span"); s.className="off"; s.textContent=label; s.addEventListener("click",()=>track("tapped_greyed", `${label}: ${c.name}`)); return s; };
     acts.appendChild(!tel ? off("No number") : isMobile ? link("Call", "tel:"+tel) : off("Call (only on mobile)"));
     acts.appendChild(!tel ? off("No number") : isMobile ? link("Message", "sms:"+tel) : off("Message (only on mobile)"));
     if(c.email){
@@ -1145,6 +1208,7 @@ function lastMessage(payload){
   return msgs[msgs.length-1] || {};
 }
 async function openMail(m){
+  track("email_opened", m.from);
   const R=$("reader"); R.hidden=false; stopSpeak();
   $("rFrom").textContent = `From ${m.from}`; $("rSubj").textContent = m.subject;
   $("rSum").textContent = "Reading it…"; $("rFull").hidden=true; $("rFull").textContent=""; $("rShow").textContent="Show the whole email"; $("rReply").hidden=true;
@@ -1212,15 +1276,61 @@ $("cYes").onclick = async ()=>{
   if(sending || !pick) return;
   const t=$("cText").value.trim(); if(!t) return;
   sending=true; $("cYes").disabled=true; $("cMsg").textContent="Sending…";
-  const input = {to:[pick.email], body:t, subject: replyTo ? (/^re:/i.test(replyTo.subject)?replyTo.subject:"Re: "+replyTo.subject) : `A quick note from ${NAME}`};
-  if(replyTo) input.replyThreadId = replyTo.threadId;
   try{
-    await mcp.callTool(MAIL,"send_message",input);
+    await sendEmailTo(pick, t, replyTo); track("email_sent", pick.name);
     $("cMsg").textContent = `Sent to ${pick.name}.`; 
     $("cText").value=""; $("cCheck").hidden=true; replyTo=null;
   }catch(e){
+    track("email_failed", pick.name);
     $("cMsg").textContent = "It didn't send. Nothing went out. Try again in a minute, or ask family for help.";
   }finally{ sending=false; $("cYes").disabled=false; }
+};
+
+/* ---- send to someone straight from an answer ---- */
+async function sendEmailTo(c, text, reply){
+  const input = {to:[c.email], body:text, subject: reply ? (/^re:/i.test(reply.subject)?reply.subject:"Re: "+reply.subject) : `A quick note from ${NAME||"me"}`};
+  if(reply) input.replyThreadId = reply.threadId;
+  await mcp.callTool(MAIL,"send_message",input);
+}
+let sendTo = null;
+function offerContact(a){
+  const c = contacts.find(x=>String(x.name).toLowerCase()===String(a.to||"").toLowerCase());
+  if(!c || !a.text) return;
+  const box = $("act"); box.replaceChildren();
+  const b = document.createElement("button"); b.type="button"; b.className="b1";
+  b.textContent = `Write to ${c.name}`;
+  b.onclick = ()=>openSend(c, a.text);
+  box.appendChild(b); box.hidden = false;
+  track("contact_offered", c.name);
+}
+function openSend(c, text){
+  sendTo = c;
+  $("sTitle").textContent = `Send to ${c.name}`;
+  $("sTo").textContent = [c.email, c.phone].filter(Boolean).join(" or ");
+  $("sText").value = text || ""; $("sMsg").textContent = '"(sent via arpassist)" is added at the end.';
+  const tel = telOf(c.phone);
+  $("sSms").hidden = !(tel && isMobile);
+  $("sEmail").hidden = !c.email;
+  $("sText").dispatchEvent(new Event("input"));
+  $("sdlg").showModal();
+}
+$("sText").addEventListener("input", ()=>{
+  const tel = telOf(sendTo && sendTo.phone);
+  if(tel) $("sSms").href = `sms:${tel}?&body=${encodeURIComponent($("sText").value.trim() + "\n\n(sent via arpassist)")}`;
+});
+$("sSms").addEventListener("click", ()=>{
+  $("sText").dispatchEvent(new Event("input"));
+  track("text_opened", sendTo && sendTo.name);
+  setTimeout(()=>$("sdlg").close(), 300);
+});
+$("sCancel").onclick = ()=>{ track("send_cancelled", sendTo && sendTo.name); $("sdlg").close(); };
+$("sEmail").onclick = async ()=>{
+  const t = $("sText").value.trim(); if(!t || !sendTo || sending) return;
+  if(!mcp || usingSample){ $("sMsg").textContent = "Email isn't connected, so this can't be sent."; return; }
+  sending = true; $("sEmail").disabled = true; $("sMsg").textContent = "Sending…";
+  try{ await sendEmailTo(sendTo, t); track("email_sent", sendTo.name); $("sdlg").close(); $("answer").textContent += `\n\nSent to ${sendTo.name}.`; $("act").hidden = true; }
+  catch(e){ track("email_failed", sendTo.name); $("sMsg").textContent = "It didn't send. Nothing went out. Try again in a minute."; }
+  finally{ sending = false; $("sEmail").disabled = false; }
 };
 
 /* ---- project detail with to-dos ---- */
@@ -1252,7 +1362,7 @@ function drawProjectDetail(){
     row.append(cb,lb,rm); U.appendChild(row);
   }
 }
-function openProject(id){ openPid = id; drawProjectDetail(); $("pjNew").value=""; $("pjdlg").showModal(); }
+function openProject(id){ track("project_opened", (projects||[]).find(x=>x.id===id)?.name); openPid = id; drawProjectDetail(); $("pjNew").value=""; $("pjdlg").showModal(); }
 $("pjAdd").addEventListener("submit", ev=>{
   ev.preventDefault();
   const p = curProject(), text = $("pjNew").value.trim();
@@ -1287,6 +1397,7 @@ function drawNotes(){
   }
 }
 function openNote(n){
+  track("note_opened");
   editingNote = n; $("neText").value = n.text;
   $("neDel").dataset.sure=""; $("neDel").textContent="Delete";
   $("ndlg").showModal();
@@ -1298,7 +1409,7 @@ $("nForm").addEventListener("submit", async ev=>{
   if(!db){ $("nMsg").textContent="Notes can't be saved yet. Sign in first."; return; }
   $("nSave").disabled = true;
   const k = dkey(new Date());
-  try{ await db.doc("notes/n"+Date.now().toString(36)).set({text, created:k, updated:k}); $("nText").value=""; $("nMsg").textContent="Saved."; checkTodo(text); }
+  try{ await db.doc("notes/n"+Date.now().toString(36)).set({text, created:k, updated:k}); $("nText").value=""; $("nMsg").textContent="Saved."; checkTodo(text); track("note_added"); }
   catch(e){ $("nMsg").textContent="Couldn't save. Your note is still in the box, try again."; }
   finally{ $("nSave").disabled = false; }
 });
@@ -1330,8 +1441,9 @@ Reply with JSON only, no other text:
     $("nTodo").hidden = false;
   }catch(e){}
 }
-$("nTodoNo").onclick = ()=>{ $("nTodo").hidden = true; todoGuess = null; };
+$("nTodoNo").onclick = ()=>{ track("todo_suggestion_declined", todoGuess && todoGuess.task); $("nTodo").hidden = true; todoGuess = null; };
 $("nTodoYes").onclick = async ()=>{
+  track("todo_suggestion_added", todoGuess && todoGuess.task);
   const g = todoGuess; if(!g || !db) return;
   $("nTodo").hidden = true; todoGuess = null;
   const item = {id:"t"+Date.now().toString(36), text:g.task, done:false, due:g.due};
@@ -1366,9 +1478,62 @@ claude.use("db").then(d=>{
   },()=>{});
 }).catch(()=>{});
 
+/* ---- family admin: how it's being used ---- */
+let usageEvents = [];
+const NAMES = {tab:"Opened a tab", ask:"Asked a question", asked_again:"Asked the same thing again", answer_failed:"Helper didn't answer", mic_failed:"Microphone didn't start", mic_heard_nothing:"Microphone heard nothing", tapped_greyed:"Tapped something that doesn't work here", send_cancelled:"Started a message then cancelled", email_failed:"Email didn't send", page_error:"Something broke on the page", nudge_not_today:"Put off a nudge", todo_suggestion_declined:"Said no to a suggested to-do"};
+const TROUBLE = ["asked_again","answer_failed","mic_failed","mic_heard_nothing","tapped_greyed","send_cancelled","email_failed","page_error"];
+async function loadUsageView(){
+  const S = $("uSum"); S.textContent = "Loading…";
+  let act=""; try{ act = localStorage.getItem("actAs")||""; }catch(e){}
+  try{
+    const r = await fetch("/api/usage?t="+Date.now(), {headers: act ? {"X-Act-As":act} : {}, cache:"no-store"});
+    if(!r.ok) throw 0;
+    const j = await r.json(); usageEvents = j.events || [];
+    $("uWho").textContent = `Last 30 days for ${j.owner}. Only family admins can see this.`;
+  }catch(e){ S.textContent = "Couldn't load the usage log."; return; }
+  const week = usageEvents.filter(e=>e.t > Date.now()-7*864e5);
+  const days = new Set(week.map(e=>new Date(e.t).toDateString())).size;
+  const count = t => week.filter(e=>e.type===t).length;
+  const tabs = {}; week.filter(e=>e.type==="tab").forEach(e=>tabs[e.d]=(tabs[e.d]||0)+1);
+  const trouble = usageEvents.filter(e=>TROUBLE.includes(e.type)).slice(-15).reverse();
+  const qs = usageEvents.filter(e=>e.type==="ask").slice(-12).reverse();
+  const when = t => new Date(t).toLocaleString("en-AU",{weekday:"short",hour:"numeric",minute:"2-digit"});
+  S.replaceChildren();
+  const stat = document.createElement("div"); stat.className="stat";
+  for(const [n,l] of [[days,"days used this week"],[count("open")+count("back"),"times opened"],[count("ask"),"questions asked"]]){
+    const d=document.createElement("div"); const b=document.createElement("b"); b.textContent=n; d.append(b, document.createTextNode(l)); stat.appendChild(d);
+  }
+  S.appendChild(stat);
+  const section = (title, items, fmt)=>{
+    const h3=document.createElement("h3"); h3.textContent=title; S.appendChild(h3);
+    if(!items.length){ const p=document.createElement("p"); p.className="hint"; p.textContent="Nothing yet."; S.appendChild(p); return; }
+    const ul=document.createElement("ul"); for(const it of items){ const li=document.createElement("li"); li.textContent=fmt(it); ul.appendChild(li); } S.appendChild(ul);
+  };
+  section("Possible trouble spots", trouble, e=>`${when(e.t)}: ${NAMES[e.type]||e.type}${e.d?` (${e.d})`:""}${e.dev?`, on ${e.dev}`:""}`);
+  section("Recent questions", qs, e=>`${when(e.t)}: ${e.d}`);
+  section("Tabs used this week", Object.entries(tabs).sort((a,b)=>b[1]-a[1]), ([k,v])=>`${{on:"What's on",help:"Help me",msg:"Comms",notes:"Notes"}[k]||k}: ${v}`);
+}
+$("uLoad").onclick = loadUsageView;
+$("uIdeas").onclick = async ()=>{
+  const O = $("uIdeasOut");
+  if(!sample){ O.textContent = "Claude isn't set up."; return; }
+  if(!usageEvents.length){ O.textContent = "There isn't enough use to go on yet."; return; }
+  O.textContent = "Looking through the log…";
+  try{
+    const r = await sample(`You're helping a family improve a simple daily-helper web app for an older man with some memory loss who is hard of hearing. The app has four tabs: What's on (greeting, next appointment, a gentle nudge about projects, today's and tomorrow's calendar, his projects with to-dos), Help me (talk, photo or type a question to an assistant), Comms (call, text or email key people; new email explained) and Notes (notes to self).
+Here is his usage log for the last 30 days, as JSON lines (t = time, type = what happened, d = detail, dev = phone or computer):
+${usageEvents.slice(-600).map(e=>JSON.stringify({t:new Date(e.t).toISOString(),type:e.type,d:e.d,dev:e.dev})).join("\\n")}
+Write for his son, plainly. First, two or three sentences on how he's using it. Then up to five specific suggestions, each tied to something in the log (for example a question asked twice, a feature he never opens, a failure). Say what to change in the app. No markdown headings; short paragraphs, each suggestion starting with a dash.`,{modelTier:"default",cache:false});
+    O.textContent = r.text;
+  }catch(e){ O.textContent = "That didn't work. Try again in a minute."; }
+};
+
 /* ---- family admin: whose details ---- */
 function setupManaging(u){
   if(!u || !u.admin || !(u.users||[]).length) return;
+  $("usage").hidden = false;
+  if(location.hash==="#settings") loadUsageView();
+  window.addEventListener("hashchange", ()=>{ if(location.hash==="#settings") loadUsageView(); });
   const me = String(u.email).toLowerCase(), viewing = u.viewing || me;
   $("manage").hidden = false;
   const S = $("mWho"); S.replaceChildren();

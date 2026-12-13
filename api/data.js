@@ -1,5 +1,5 @@
 // Projects, contacts and settings. GET returns everything; POST sets or deletes one item.
-import { requireUser } from "../lib/session.js";
+import { requireUser, isAdmin, dataOwner } from "../lib/session.js";
 import { load, save } from "../lib/store.js";
 
 const COLLECTIONS = new Set(["projects", "contacts", "settings", "notes"]);
@@ -10,7 +10,7 @@ const SEED = [
   { id: "seed-mark", name: "Mark", phone: "0406470964", email: "mooksimpson@gmail.com" },
   { id: "seed-adam", name: "Adam", phone: "0425223263", email: "" },
 ];
-async function seedOnce(store) {
+async function seedOnce(owner, store) {
   if (store.settings?.seeded?.people1) return store;
   store.contacts = store.contacts || {};
   const have = Object.values(store.contacts);
@@ -22,7 +22,7 @@ async function seedOnce(store) {
   }
   store.settings = store.settings || {};
   store.settings.seeded = { people1: true };
-  await save(store);
+  await save(owner, store);
   return store;
 }
 
@@ -31,21 +31,29 @@ export default async function handler(req, res) {
   const user = requireUser(req, res);
   if (!user) return;
   try {
-    if (req.method === "GET") return res.json(await seedOnce(await load()));
+    const owner = dataOwner(req, user);
+    // The first admin keeps the data entered before everyone had their own.
+    const legacyFallback = owner === String(user.email).toLowerCase() && isAdmin(owner);
+    if (req.method === "GET") {
+      const store = await load(owner, { legacyFallback });
+      // Starter key people only for the people being looked after, not for family admins.
+      return res.json(isAdmin(owner) ? store : await seedOnce(owner, store));
+    }
     if (req.method !== "POST") return res.status(405).end();
     const { op, path, data } = req.body || {};
     const [col, id] = String(path || "").split("/");
     if (!COLLECTIONS.has(col) || !id || !/^[\w-]{1,64}$/.test(id)) return res.status(400).json({ error: "bad_path" });
-    const store = await load();
+    const store = await load(owner, { legacyFallback });
     store[col] = store[col] || {};
     if (op === "set") {
       if (!data || typeof data !== "object") return res.status(400).json({ error: "bad_data" });
       store[col][id] = data;
     } else if (op === "delete") delete store[col][id];
     else return res.status(400).json({ error: "bad_op" });
-    await save(store);
+    await save(owner, store);
     res.json(store);
   } catch (e) {
+    console.error("data", e && e.message);
     res.status(500).json({ error: "store_error" });
   }
 }

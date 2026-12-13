@@ -28,8 +28,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 <main id="home">
 <style>
 #tabs{position:sticky;top:0;z-index:5;background:var(--ink);padding:10px 0;box-shadow:0 2px 10px #0003}
-#tabs .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-#tabs button{background:transparent;color:var(--bg);font-weight:700;font-size:19px;min-height:58px;padding:6px 8px;line-height:1.15;border:2px solid color-mix(in srgb,var(--bg) 35%,transparent)}
+#tabs .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#tabs button{background:transparent;color:var(--bg);font-weight:700;font-size:17px;min-height:58px;padding:6px 8px;line-height:1.15;border:2px solid color-mix(in srgb,var(--bg) 35%,transparent)}
 #tabs button[aria-selected=true]{background:var(--sun);color:#1a0d00;border-color:var(--sun)}
 .tab[hidden]{display:none}
 #soon{background:var(--sun);color:#1a0d00;font-weight:700;font-size:19px;border-radius:12px;padding:10px 14px;margin-top:10px}
@@ -43,7 +43,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
   <button type="button" role="tab" id="tb-on" data-tab="t-on" aria-selected="true">What's on</button>
   <button type="button" role="tab" id="tb-help" data-tab="t-help" aria-selected="false">Help me</button>
   <button type="button" role="tab" id="tb-msg" data-tab="t-msg" aria-selected="false">Comms</button>
+  <button type="button" role="tab" id="tb-notes" data-tab="t-notes" aria-selected="false">Notes</button>
 </div><div id="soon" hidden role="status"></div></div></nav>
+<div id="managing" hidden style="background:#c0392b;color:#fff;font-weight:700;text-align:center;padding:8px 12px;font-size:16px"></div>
 <div class="tab" id="t-on" role="tabpanel" aria-labelledby="tb-on">
 
 <style>
@@ -59,7 +61,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 #talk.on{background:var(--sun);color:#1a0d00}
 </style>
 <section id="hero"><div class="wrap">
-  <h1 id="hello">Hello, Mark.</h1>
+  <h1 id="hello">&nbsp;</h1>
   <div id="when">&nbsp;</div>
   <div id="sunrow">
     <span id="status">Connecting to your calendar and email…</span>
@@ -142,16 +144,7 @@ dialog .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
 #notes .w{white-space:pre-wrap}
 #syncNote{color:var(--soft);font-size:14px;margin:8px 0 0}
 </style>
-<section class="blk" id="notesSec"><div class="wrap">
-  <h2>Notes to self</h2>
-  <form id="nForm">
-    <textarea id="nText" placeholder="Any details you want to record"></textarea>
-    <div class="btns"><button id="nSave" class="b1" type="submit" style="margin-inline-start:auto">Save note</button></div>
-  </form>
-  <input id="nFind" type="search" placeholder="Search notes" hidden aria-label="Search notes">
-  <ul class="list" id="notes"></ul>
-  <p class="sample" id="nMsg">Tap a note to change or delete it.</p>
-</div></section>
+
 
 <style>
 #pjdlg h2{margin-bottom:4px;overflow-wrap:anywhere}
@@ -232,7 +225,7 @@ dialog .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
     <input id="q" type="text" placeholder="What's on this afternoon?" autocomplete="off" aria-label="Your question">
     <button id="go" type="submit">Ask</button>
   </form>
-  <p class="hint">Try: "How do I send an email to Mark?", "What's on next week?", "What was I meant to do in the garden?" Visual assist takes a photo of something so you can ask about it. On a computer you can also paste a screenshot here (Windows + Shift + S, then Ctrl + V).</p>
+  <p class="hint">Try: "How do I send an email to Mark?", "What's on next week?", "What was I meant to do in the garden?" Visual assist takes a photo of something so you can ask about it. On a computer you can paste a screenshot instead (Windows + Shift + S, then Ctrl + V).</p>
   <div id="answer" hidden aria-live="polite"></div>
 </div></section>
 </div>
@@ -299,6 +292,33 @@ dialog .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
   <p id="cMsg"></p>
 </div></section>
 </div>
+<style>
+#nTodo{background:light-dark(#fff1e3,#2a1a0b);border-left:8px solid var(--sun);border-radius:16px;padding:14px 16px;margin-top:14px}
+#nTodo p{margin:0 0 6px;font-size:18px}
+#nTodo label{display:block;font-weight:700;margin:8px 0 6px}
+#nTodo select{width:100%;font:inherit;font-size:18px;min-height:50px;padding:0 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+</style>
+<div class="tab" id="t-notes" role="tabpanel" aria-labelledby="tb-notes" hidden>
+<section class="blk" id="notesSec"><div class="wrap">
+  <h2>Notes to self</h2>
+  <form id="nForm">
+    <textarea id="nText" placeholder="Any details you want to record"></textarea>
+    <div class="btns"><button id="nSave" class="b1" type="submit" style="margin-inline-start:auto">Save note</button></div>
+  </form>
+  <div id="nTodo" hidden>
+    <p id="nTodoQ"></p>
+    <label for="nTodoP">Add it to</label>
+    <select id="nTodoP"></select>
+    <div class="btns">
+      <button id="nTodoNo" class="b2" type="button">No thanks</button>
+      <button id="nTodoYes" class="b1" type="button" style="margin-inline-start:auto">Add to-do</button>
+    </div>
+  </div>
+  <input id="nFind" type="search" placeholder="Search notes" hidden aria-label="Search notes">
+  <ul class="list" id="notes"></ul>
+  <p class="sample" id="nMsg">Tap a note to change or delete it.</p>
+</div></section>
+</div>
 <div id="home-foot"><div class="wrap"><a href="#settings">Settings</a></div></div>
 
 </main>
@@ -319,6 +339,13 @@ dialog .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
   <a class="back" href="#">&larr; Back to my day</a>
   <h1>Settings</h1>
   <p class="hint">For family. Changes here are saved online and show on every device.</p>
+
+  <section class="blk" id="manage" hidden>
+    <h2>Whose details?</h2>
+    <p class="hint">You can look after someone else's projects, notes, key people and settings from here. Calendar and email always stay your own.</p>
+    <label for="mWho">Show and edit the details of</label>
+    <select id="mWho" style="width:100%;font:inherit;font-size:18px;min-height:50px;padding:0 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)"></select>
+  </section>
 
   <section class="blk">
     <h2>What it knows about you</h2>
@@ -392,7 +419,7 @@ dialog .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
 
 <script>
 {
-let NAME = "Mark", NOTES = ""; // set from "What it knows about you"
+let NAME = "", NOTES = ""; // set from "What it knows about you"
 const CAL = "Google Calendar", MAIL = "Gmail";
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2,"0");
@@ -411,7 +438,7 @@ function dateWords(d){return d.toLocaleDateString("en-AU",{weekday:"long",day:"n
 function drawHero(){
   const n = new Date();
   const p = partOfDay(n.getHours());
-  $("hello").textContent = `Good ${p}, ${NAME}.`;
+  $("hello").textContent = NAME ? `Good ${p}, ${NAME}.` : `Good ${p}.`;
   $("when").textContent = `It's ${dateWords(n)}, ${timeWords(n)}.`;
 }
 
@@ -560,8 +587,9 @@ function lastWords(p){
 }
 const daysUntil = k => Math.round((fromKey(k) - dayStart(new Date()))/864e5);
 function dueWords(p){
-  if(!p.due || p.finished) return "";
-  const n = daysUntil(p.due);
+  const due = effDue(p);
+  if(!due || p.finished) return "";
+  const n = daysUntil(due);
   return n<0 ? `overdue by ${-n} day${n===-1?"":"s"}` : n===0 ? "due today" : n===1 ? "due tomorrow" : `due in ${n} days`;
 }
 function score(p){
@@ -570,7 +598,7 @@ function score(p){
   const t = dkey(new Date());
   if(p.snoozeUntil && p.snoozeUntil > t) return null;
   if(p.lastDone === t) return null;
-  const du = p.due ? daysUntil(p.due) : null;
+  const du = effDue(p) ? daysUntil(effDue(p)) : null;
   const rest = (du!==null && du<=2) ? 1 : ((+p.every) || 3), since = p.lastDone ? daysSince(p.lastDone) : 99;
   if(since < rest) return null;
   const urg = du===null ? 0 : du<0 ? 25 : du<=2 ? 15 : du<=7 ? 6 : 0;
@@ -581,7 +609,7 @@ function pickNudges(){
   const busy = split().today.filter(e=>!e.end||e.end>new Date()).length >= 3;
   return projects.map(p=>({p,s:score(p)})).filter(x=>x.s!==null).sort((a,b)=>b.s-a.s).slice(0,busy?1:2).map(x=>x.p);
 }
-const leadFor = p => (p.due && daysUntil(p.due)<=2) ? "Due soon" : p.importance==="high" ? "Worth doing today" : p.importance==="low" ? "When you get a chance" : "Today, if you can";
+const leadFor = p => (effDue(p) && daysUntil(effDue(p))<=2) ? "Due soon" : p.importance==="high" ? "Worth doing today" : p.importance==="low" ? "When you get a chance" : "Today, if you can";
 function drawNudges(){
   const box = $("nudges"), list = pickNudges();
   $("nudge").hidden = !list.length;
@@ -632,6 +660,8 @@ const strip = p => {const {id,...rest}=p;return rest};
 const todosOf = p => Array.isArray(p.todos) ? p.todos : [];
 const nextTodo = p => todosOf(p).find(t=>!t.done);
 const nextStep = p => (nextTodo(p)||{}).text || p.next || "";
+// a project's deadline is its own, or its earliest open to-do's, whichever is sooner
+const effDue = p => [p.due, ...todosOf(p).filter(t=>!t.done && t.due).map(t=>t.due)].filter(Boolean).sort()[0] || "";
 async function saveP(id, data){
   if(!db) return;
   try{ await db.doc("projects/"+id).set(data); }
@@ -701,6 +731,7 @@ function briefing(){
 }
 
 /* ---- speech ---- */
+const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints>1 && /Mac/.test(navigator.platform));
 // No reading aloud: the page shows everything as text.
 let tts = null, speaking = false;
 function speak(text){}
@@ -833,6 +864,10 @@ $("camYes").onclick = ()=>{
 };
 $("camNo").onclick = closeCamera;
 $("vis").onclick = ()=>{ stopSpeak(); openCamera(); };
+if(!isMobile){
+  $("vis").disabled = true; $("vis").style.opacity = ".45"; $("vis").style.cursor = "default";
+  $("vis").querySelector("span").textContent = "Visual assist (only on mobile)";
+}
 $("cam").onchange = e=>{ const f=e.target.files&&e.target.files[0]; if(f) setPhoto(f); };
 $("shotx").onclick = clearPhoto;
 document.addEventListener("paste", e=>{
@@ -930,8 +965,8 @@ function drawContacts(){
     const tel = telOf(c.phone);
     const link = (label, href)=>{ const a=document.createElement("a"); a.textContent=label; a.href=href; return a; };
     const off = label=>{ const s=document.createElement("span"); s.className="off"; s.textContent=label; return s; };
-    acts.appendChild(tel ? link("Call", "tel:"+tel) : off("No number"));
-    acts.appendChild(tel ? link("Message", "sms:"+tel) : off("No number"));
+    acts.appendChild(!tel ? off("No number") : isMobile ? link("Call", "tel:"+tel) : off("Call (only on mobile)"));
+    acts.appendChild(!tel ? off("No number") : isMobile ? link("Message", "sms:"+tel) : off("Message (only on mobile)"));
     if(c.email){
       const e=document.createElement("button"); e.type="button"; e.textContent="Email";
       e.onclick=()=>{ pick=c; replyTo=null; $("cCheck").hidden=true; drawContacts(); $("composer").scrollIntoView({behavior:"smooth",block:"start"}); $("cText").focus(); };
@@ -1080,7 +1115,7 @@ function drawProjectDetail(){
   for(const t of sorted){
     const row = document.createElement("li"); if(t.done) row.className="done";
     const cb = document.createElement("input"); cb.type="checkbox"; cb.checked=!!t.done; cb.id="td-"+t.id;
-    const lb = document.createElement("label"); lb.htmlFor=cb.id; lb.textContent=t.text;
+    const lb = document.createElement("label"); lb.htmlFor=cb.id; lb.textContent = t.due && !t.done ? `${t.text} (by ${shortDate(t.due)})` : t.text;
     const rm = document.createElement("button"); rm.type="button"; rm.className="rm"; rm.textContent="Remove";
     cb.onchange = ()=>{
       const today = dkey(new Date());
@@ -1140,11 +1175,52 @@ $("nForm").addEventListener("submit", async ev=>{
   if(!db){ $("nMsg").textContent="Notes can't be saved yet. Sign in first."; return; }
   $("nSave").disabled = true;
   const k = dkey(new Date());
-  try{ await db.doc("notes/n"+Date.now().toString(36)).set({text, created:k, updated:k}); $("nText").value=""; $("nMsg").textContent="Saved."; }
+  try{ await db.doc("notes/n"+Date.now().toString(36)).set({text, created:k, updated:k}); $("nText").value=""; $("nMsg").textContent="Saved."; checkTodo(text); }
   catch(e){ $("nMsg").textContent="Couldn't save. Your note is still in the box, try again."; }
   finally{ $("nSave").disabled = false; }
 });
 $("neCancel").onclick = ()=>$("ndlg").close();
+
+// If a new note reads like a job with a deadline, offer to put it on a project's to-do list.
+let todoGuess = null;
+async function checkTodo(text){
+  $("nTodo").hidden = true; todoGuess = null;
+  if(!sample) return;
+  const n = new Date(), open = (projects||[]).filter(p=>!p.finished);
+  try{
+    const r = await sample(`Today is ${dateWords(n)} ${n.getFullYear()} (${dkey(n)}). Someone saved this note to themselves:
+"${text}"
+Is it a task they need to do by a particular day or time (a deadline, an appointment to prepare for, something due)? Plain facts, preferences and ideas are not tasks.
+Their projects: ${JSON.stringify(open.map(p=>p.name))}
+Reply with JSON only, no other text:
+{"todo": true or false, "task": "the task as a short instruction", "due": "YYYY-MM-DD, or empty if no clear date", "project": "the best matching project name from the list, or empty"}`,{modelTier:"quick",cache:false});
+    const m = String(r.text).match(/\{[\s\S]*\}/); if(!m) return;
+    const g = JSON.parse(m[0]);
+    if(!g.todo || !g.task || !/^\d{4}-\d{2}-\d{2}$/.test(g.due||"")) return;
+    todoGuess = g;
+    $("nTodoQ").textContent = `This sounds like a to-do: "${g.task}", by ${dateWords(fromKey(g.due))}. Add it to your to-do list?`;
+    const S = $("nTodoP"); S.replaceChildren();
+    for(const p of open){ const o=document.createElement("option"); o.value=p.id; o.textContent=p.name; S.appendChild(o); }
+    const gen=document.createElement("option"); gen.value="__general"; gen.textContent="General to-dos"; S.appendChild(gen);
+    const match = open.find(p=>String(p.name).toLowerCase()===String(g.project||"").toLowerCase());
+    S.value = match ? match.id : "__general";
+    $("nTodo").hidden = false;
+  }catch(e){}
+}
+$("nTodoNo").onclick = ()=>{ $("nTodo").hidden = true; todoGuess = null; };
+$("nTodoYes").onclick = async ()=>{
+  const g = todoGuess; if(!g || !db) return;
+  $("nTodo").hidden = true; todoGuess = null;
+  const item = {id:"t"+Date.now().toString(36), text:g.task, done:false, due:g.due};
+  let p = $("nTodoP").value==="__general"
+    ? (projects||[]).find(x=>!x.finished && String(x.name).toLowerCase()==="general to-dos")
+    : (projects||[]).find(x=>x.id===$("nTodoP").value);
+  try{
+    if(p) await db.doc("projects/"+p.id).set({...strip(p), todos:[...todosOf(p), item]});
+    else await db.doc("projects/p"+Date.now().toString(36)).set({name:"General to-dos", kind:"Other", importance:"normal", every:0, when:"any", due:"", lastDone:"", snoozeUntil:"", finished:false, todos:[item]});
+    $("nMsg").textContent = `Added "${g.task}" to ${p ? p.name : "General to-dos"}.`;
+  }catch(e){ $("nMsg").textContent = "Couldn't add that to-do. Try again."; }
+};
 $("neForm").addEventListener("submit", async ev=>{
   ev.preventDefault();
   const text = $("neText").value.trim(); if(!editingNote || !text) return;
@@ -1167,6 +1243,21 @@ claude.use("db").then(d=>{
   },()=>{});
 }).catch(()=>{});
 
+/* ---- family admin: whose details ---- */
+function setupManaging(u){
+  if(!u || !u.admin || !(u.users||[]).length) return;
+  const me = String(u.email).toLowerCase(), viewing = u.viewing || me;
+  $("manage").hidden = false;
+  const S = $("mWho"); S.replaceChildren();
+  for(const e of u.users){ const o=document.createElement("option"); o.value=e; o.textContent = e===me ? `${e} (me)` : e; S.appendChild(o); }
+  S.value = viewing;
+  S.onchange = ()=>{ try{ if(S.value===me) localStorage.removeItem("actAs"); else localStorage.setItem("actAs", S.value); }catch(e){} location.hash=""; location.reload(); };
+  if(viewing !== me){
+    const M = $("managing"); M.hidden = false;
+    M.textContent = `You're looking after ${viewing}'s projects, notes and people. Calendar and email are still yours.`;
+  }
+}
+
 /* ---- settings ---- */
 let notesDirty = false;
 $("aName").oninput = $("aNotes").oninput = ()=>{ notesDirty = true; };
@@ -1185,11 +1276,17 @@ $("aSave").onclick = async ()=>{
   try{ await db.doc("settings/profile").set({name,notes}); $("aMsg").textContent="Saved."; }
   catch(e){ $("aMsg").textContent="Couldn't save. Try again in a moment."; }
 };
+let profileName = false;
+(window.appUser||Promise.resolve(null)).then(u=>{
+  if(!u) return;
+  if(!profileName && u.name && (!u.viewing || u.viewing===String(u.email).toLowerCase())){ NAME=u.name; drawHero(); }
+  setupManaging(u);
+});
 claude.use("db").then(d=>{
   if(!d) return;
   d.doc("settings/profile").onSnapshot(s=>{
     if(!s.exists) return;
-    const v=s.data(); NAME=v.name||NAME; NOTES=v.notes||""; drawHero(); fillAbout();
+    const v=s.data(); if(v.name){ NAME=v.name; profileName=true; } NOTES=v.notes||""; drawHero(); fillAbout();
   },()=>{});
 }).catch(()=>{});
 

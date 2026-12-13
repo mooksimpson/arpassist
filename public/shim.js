@@ -4,8 +4,12 @@
 (() => {
   const tz = () => new Date().getTimezoneOffset();
 
+  // A family admin can look after someone else's projects, notes and settings.
+  const actAs = () => { try { return localStorage.getItem("actAs") || ""; } catch { return ""; } };
+  const dataHeaders = () => (actAs() ? { "X-Act-As": actAs() } : {});
+
   async function post(url, body, signal) {
-    const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal });
+    const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", ...(url === "/api/data" ? dataHeaders() : {}) }, body: JSON.stringify(body), signal });
     const j = await r.json().catch(() => ({}));
     if (r.status === 401) { showSignIn(); }
     if (!r.ok) { const e = new Error(j.error || "request_failed"); e.code = j.error || "request_failed"; throw e; }
@@ -21,7 +25,8 @@
     d.innerHTML = '<div style="max-width:440px"><h1 style="font-size:40px;margin:0 0 12px">arpassist</h1><p style="font-size:20px;margin:0 0 24px">Sign in with Google once, and this page will stay signed in on this device.</p><a href="/api/auth/login" style="display:inline-block;background:#ff8a1f;color:#1a0d00;font-weight:700;font-size:22px;padding:16px 28px;border-radius:14px;text-decoration:none">Sign in with Google</a></div>';
     document.body.appendChild(d);
   }
-  const me = fetch("/api/me").then(r => (r.ok ? r.json() : null)).catch(() => null);
+  const me = fetch("/api/me", { headers: dataHeaders(), cache: "no-store" }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  window.appUser = me;
   me.then(u => { if (!u) { if (document.body) showSignIn(); else addEventListener("DOMContentLoaded", showSignIn); } });
 
   /* ---------- calendar + email ---------- */
@@ -67,7 +72,7 @@
   const DB = { data: null, subs: new Set(), timer: null };
   async function refresh() {
     try {
-      const r = await fetch("/api/data?t=" + Date.now(), { cache: "no-store" });
+      const r = await fetch("/api/data?t=" + Date.now(), { cache: "no-store", headers: dataHeaders() });
       if (r.ok) { DB.data = await r.json(); DB.subs.forEach(f => f()); }
     } catch {}
   }

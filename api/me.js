@@ -1,7 +1,9 @@
-import { requireUser } from "../lib/session.js";
+import { requireUser, isAdmin, allowedList, dataOwner } from "../lib/session.js";
 
 export default function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store");
   const u = requireUser(req, res);
   if (!u) return;
-  res.json({ email: u.email, name: u.name });
+  const admin = isAdmin(u.email);
+  res.json({ email: u.email, name: u.name, admin, users: admin ? allowedList() : [], viewing: dataOwner(req, u) });
 }

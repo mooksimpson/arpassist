@@ -1,5 +1,5 @@
 // The page calls this for calendar and email, the same way it called the Claude connectors.
-import { requireUser } from "../lib/session.js";
+import { requireUser, isAdmin } from "../lib/session.js";
 import { listEvents, searchThreads, getThread, sendMessage } from "../lib/google.js";
 import { load } from "../lib/store.js";
 
@@ -15,7 +15,7 @@ export default async function handler(req, res) {
     else if (tool === "get_thread") payload = await getThread(user.rt, input);
     else if (tool === "send_message") {
       // Only send to people on the family-managed list, whatever the page asks for.
-      const store = await load();
+      const store = await load(user.email, { legacyFallback: isAdmin(user.email) });
       const ok = new Set(Object.values(store.contacts || {}).map(c => String(c.email).toLowerCase()));
       const to = [].concat(input.to || []).map(s => String(s).toLowerCase().trim());
       if (!to.length || to.some(a => !ok.has(a))) return res.status(403).json({ error: "not_a_contact" });

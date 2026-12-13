@@ -15,6 +15,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
+html{zoom:.85}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
 h1,h2{margin:0;line-height:1.05}
 button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:52px;padding:0 22px}
@@ -128,7 +129,7 @@ dialog .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
 #pDel{background:transparent;color:#c0392b;border:2px solid #c0392b}
 </style>
 <section class="blk"><div class="wrap">
-  <div class="hrow"><h2>On the go</h2><button id="addp2" class="b2" type="button">Add a project</button></div>
+  <div class="hrow"><h2>My Projects</h2><button id="addp2" class="b2" type="button">Add a project</button></div>
   <ul class="list" id="projects"></ul>
   <p class="sample" id="projNote"></p>
 </div></section>
@@ -144,7 +145,7 @@ dialog .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
 <section class="blk" id="notesSec"><div class="wrap">
   <h2>Notes to self</h2>
   <form id="nForm">
-    <textarea id="nText" placeholder="Something to remember, like: Mark's favourite salt is Saxa"></textarea>
+    <textarea id="nText" placeholder="Any details you want to record"></textarea>
     <div class="btns"><button id="nSave" class="b1" type="submit" style="margin-inline-start:auto">Save note</button></div>
   </form>
   <input id="nFind" type="search" placeholder="Search notes" hidden aria-label="Search notes">
@@ -324,7 +325,7 @@ dialog .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
     <label for="aName">Name</label>
     <input id="aName" autocomplete="off">
     <label for="aNotes">Notes that help it answer questions</label>
-    <textarea id="aNotes" placeholder="Family and how to reach them, which phone and computer, which email app, regular routines. For example: Son Mark lives in Sydney. Uses an iPhone and a Windows PC. Email is Gmail."></textarea>
+    <textarea id="aNotes" placeholder="Put information in here that personalises it to you, like age, where you live, names of family"></textarea>
     <div class="btns">
       <button id="aLearn" class="b2" type="button">Suggest notes from my email and calendar</button>
       <button id="aSave" class="b1" type="button" style="margin-inline-start:auto">Save</button>
@@ -342,7 +343,7 @@ dialog .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
     <input id="kPhone" type="tel" placeholder="0400 000 000" autocomplete="off">
     <label for="kEmail">Email address</label>
     <input id="kEmail" type="email" placeholder="name@example.com" autocomplete="off">
-    <div class="btns"><button id="kAdd" class="b1" type="button">Add person</button></div>
+    <div class="btns"><button id="kCancel" class="b2" type="button" hidden>Cancel</button><button id="kAdd" class="b1" type="button" style="margin-inline-start:auto">Add person</button></div>
     <p class="sample" id="kMsg"></p>
   </section>
 
@@ -371,7 +372,7 @@ dialog .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
     <label for="pNext">Next small step (or add to-dos after saving)</label>
     <input id="pNext" placeholder="Water the tomatoes">
     <label for="pKind">Kind</label>
-    <select id="pKind"><option>Housework</option><option>Organising</option><option>Repairs</option><option>Painting</option><option>Garden</option><option>Other</option></select>
+    <select id="pKind"><option>Housework</option><option>Organising</option><option>Repairs</option><option>Painting</option><option>Writing</option><option>Garden</option><option>Other</option></select>
     <label for="pImp">How important right now?</label>
     <select id="pImp"><option value="high">Important</option><option value="normal" selected>Normal</option><option value="low">Whenever</option></select>
     <label for="pEvery">Nudge how often?</label>
@@ -607,7 +608,7 @@ function drawProjects(){
     const U = $(id);
     if(!projects){emptyMsg(U,"Loading…");continue}
     U.replaceChildren();
-    if(!projects.length){emptyMsg(U,edit?"No projects yet. Add one, like the garden or a repair.":"Nothing on the go right now.");continue}
+    if(!projects.length){emptyMsg(U,edit?"No projects yet. Add one, like the garden or a repair.":"No projects yet.");continue}
     const order = [...projects].sort((a,b)=>(a.finished-b.finished)||((W[b.importance]||2)-(W[a.importance]||2))||String(a.name).localeCompare(b.name));
     for(const p of order){
       if(!edit && p.finished) continue;
@@ -911,9 +912,12 @@ function drawContacts(){
   if(!contacts.length) emptyMsg(S,"Nobody added yet.");
   for(const c of contacts){
     const el = li(c.name, [c.phone, c.email].filter(Boolean).join("  ·  "), "");
+    const ed = document.createElement("button"); ed.type="button"; ed.className="b2"; ed.textContent="Edit"; ed.style.margin="8px 8px 0 0";
+    ed.onclick = ()=>editContact(c);
+    el.lastChild.appendChild(document.createElement("br")); el.lastChild.appendChild(ed);
     const x = document.createElement("button"); x.type="button"; x.className="b2"; x.textContent="Remove"; x.style.marginTop="8px";
     x.onclick = async ()=>{ if(x.dataset.sure!=="1"){x.dataset.sure="1";x.textContent="Tap again to remove";return} try{await db.doc("contacts/"+c.id).delete()}catch(e){} };
-    el.lastChild.appendChild(document.createElement("br")); el.lastChild.appendChild(x);
+    el.lastChild.appendChild(x);
     S.appendChild(el);
   }
   // People cards in Comms
@@ -948,6 +952,18 @@ function drawContacts(){
     P.appendChild(b);
   }
 }
+let editingContact = null;
+function editContact(c){
+  editingContact = c;
+  $("kName").value = c.name||""; $("kPhone").value = c.phone||""; $("kEmail").value = c.email||"";
+  $("kAdd").textContent = "Save changes"; $("kCancel").hidden = false; $("kMsg").textContent = `Editing ${c.name}.`;
+  $("kName").scrollIntoView({behavior:"smooth",block:"center"}); $("kName").focus();
+}
+function resetContactForm(){
+  editingContact = null; $("kName").value=""; $("kEmail").value=""; $("kPhone").value="";
+  $("kAdd").textContent = "Add person"; $("kCancel").hidden = true;
+}
+$("kCancel").onclick = ()=>{ resetContactForm(); $("kMsg").textContent=""; };
 $("kAdd").onclick = async ()=>{
   const name=$("kName").value.trim(), rawE=$("kEmail").value.trim(), email=emailOf(rawE), phone=$("kPhone").value.trim();
   if(!name){ $("kMsg").textContent="Please enter a name."; return; }
@@ -955,7 +971,8 @@ $("kAdd").onclick = async ()=>{
   if(phone && telOf(phone).replace("+","").length<8){ $("kMsg").textContent="That number looks too short."; return; }
   if(!email && !phone){ $("kMsg").textContent="Add a mobile number, an email, or both."; return; }
   if(!db){ $("kMsg").textContent="People can't be saved here. Sign in first."; return; }
-  try{ await db.doc("contacts/c"+Date.now().toString(36)).set({name,email,phone}); $("kName").value=""; $("kEmail").value=""; $("kPhone").value=""; $("kMsg").textContent=`Added ${name}.`; }
+  const id = editingContact ? editingContact.id : "c"+Date.now().toString(36), was = !!editingContact;
+  try{ await db.doc("contacts/"+id).set({...(editingContact?strip(editingContact):{}),name,email,phone}); resetContactForm(); $("kMsg").textContent = was ? `Saved ${name}.` : `Added ${name}.`; }
   catch(e){ $("kMsg").textContent="Couldn't save. Try again in a moment."; }
 };
 claude.use("db").then(d=>{

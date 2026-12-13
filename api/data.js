@@ -2,7 +2,7 @@
 import { requireUser } from "../lib/session.js";
 import { load, save } from "../lib/store.js";
 
-const COLLECTIONS = new Set(["projects", "contacts", "settings"]);
+const COLLECTIONS = new Set(["projects", "contacts", "settings", "notes"]);
 
 // One-time starter list of key people, added once and then editable in Settings.
 const SEED = [
@@ -27,6 +27,7 @@ async function seedOnce(store) {
 }
 
 export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store");
   const user = requireUser(req, res);
   if (!user) return;
   try {

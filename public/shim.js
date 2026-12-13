@@ -67,15 +67,20 @@
   const DB = { data: null, subs: new Set(), timer: null };
   async function refresh() {
     try {
-      const r = await fetch("/api/data", { cache: "no-store" });
+      const r = await fetch("/api/data?t=" + Date.now(), { cache: "no-store" });
       if (r.ok) { DB.data = await r.json(); DB.subs.forEach(f => f()); }
     } catch {}
   }
   function startPolling() {
     if (DB.timer) return;
     refresh();
-    DB.timer = setInterval(refresh, 60000);
+    // check for changes from other devices every 20 seconds while the page is open,
+    // and straight away whenever it comes back on screen
+    DB.timer = setInterval(() => { if (!document.hidden) refresh(); }, 20000);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+    addEventListener("focus", refresh);
+    addEventListener("pageshow", refresh);
+    addEventListener("online", refresh);
   }
   const snap = (id, d) => ({ id, exists: !!d, data: () => d || {}, metadata: { fromCache: false } });
   const db = {

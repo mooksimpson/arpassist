@@ -62,6 +62,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
   <div id="when">&nbsp;</div>
   <div id="sunrow">
     <span id="status">Connecting to your calendar and email…</span>
+    <span id="syncNote"></span>
   </div>
 </div></section>
 <section id="next"><div class="wrap"><div class="nextc">
@@ -131,6 +132,37 @@ dialog .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
   <ul class="list" id="projects"></ul>
   <p class="sample" id="projNote"></p>
 </div></section>
+
+<style>
+#nText,#nFind,#neText{width:100%;font:inherit;font-size:19px;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+#nText{min-height:96px}
+#nFind{margin:14px 0 10px;min-height:50px}
+#notes li{cursor:pointer;grid-template-columns:4.5em minmax(0,1fr)}
+#notes .w{white-space:pre-wrap}
+#syncNote{color:var(--soft);font-size:14px;margin:8px 0 0}
+</style>
+<section class="blk" id="notesSec"><div class="wrap">
+  <h2>Notes to self</h2>
+  <form id="nForm">
+    <textarea id="nText" placeholder="Something to remember, like: Mark's favourite salt is Saxa"></textarea>
+    <div class="btns"><button id="nSave" class="b1" type="submit" style="margin-inline-start:auto">Save note</button></div>
+  </form>
+  <input id="nFind" type="search" placeholder="Search notes" hidden aria-label="Search notes">
+  <ul class="list" id="notes"></ul>
+  <p class="sample" id="nMsg">Tap a note to change or delete it.</p>
+</div></section>
+
+<dialog id="ndlg">
+  <form id="neForm" method="dialog">
+    <h2>Edit note</h2>
+    <textarea id="neText" rows="6" style="margin-top:14px"></textarea>
+    <div class="btns">
+      <button id="neDel" type="button" style="background:transparent;color:#c0392b;border:2px solid #c0392b">Delete</button>
+      <button id="neCancel" class="b2" type="button" style="margin-inline-start:auto">Cancel</button>
+      <button class="b1" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
 
 
 
@@ -682,6 +714,7 @@ async function ask(q){
 Calendar already loaded for today and tomorrow: ${JSON.stringify((events||[]).map(e=>({title:e.title,where:e.where,start:e.start.toString(),allDay:!!e.allDay})))}
 New unread email: ${JSON.stringify(mails||[])}
 Projects on the go (importance high/normal/low, lastDone date, due date): ${JSON.stringify((projects||[]).filter(p=>!p.finished).map(p=>({name:p.name,kind:p.kind,next:p.next,importance:p.importance,lastDone:p.lastDone||"never",due:p.due||""})))}
+Their notes to self (things they wanted to remember, newest first): ${JSON.stringify((notes||[]).slice(0,80).map(n=>n.text))}
 Today's gentle nudges: ${JSON.stringify(pickNudges().map(p=>p.next||p.name))}`;
   const tools = mcp && !usingSample ? [
     {name:"get_events",description:"List Google Calendar events between two local times. Use for dates beyond today and tomorrow.",
@@ -976,6 +1009,65 @@ $("cYes").onclick = async ()=>{
   }finally{ sending=false; $("cYes").disabled=false; }
 };
 
+/* ---- notes to self ---- */
+let notes = null, editingNote = null;
+const shortDate = k => { try{ return fromKey(k).toLocaleDateString("en-AU",{day:"numeric",month:"short"}); }catch(e){ return ""; } };
+function drawNotes(){
+  const U = $("notes"); U.replaceChildren();
+  if(!notes){ emptyMsg(U,"Loading…"); return; }
+  $("nFind").hidden = notes.length < 6;
+  const q = $("nFind").value.trim().toLowerCase();
+  const list = q ? notes.filter(n=>String(n.text).toLowerCase().includes(q)) : notes;
+  if(!notes.length){ emptyMsg(U,"No notes yet."); return; }
+  if(!list.length){ emptyMsg(U,"No notes match that."); return; }
+  for(const n of list){
+    const el = li(shortDate(n.updated||n.created), n.text, "");
+    el.firstChild.classList.add("kind");
+    el.tabIndex=0; el.setAttribute("role","button");
+    el.onclick = ()=>openNote(n);
+    el.onkeydown = e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openNote(n); } };
+    U.appendChild(el);
+  }
+}
+function openNote(n){
+  editingNote = n; $("neText").value = n.text;
+  $("neDel").dataset.sure=""; $("neDel").textContent="Delete";
+  $("ndlg").showModal();
+}
+$("nFind").oninput = drawNotes;
+$("nForm").addEventListener("submit", async ev=>{
+  ev.preventDefault();
+  const text = $("nText").value.trim(); if(!text) return;
+  if(!db){ $("nMsg").textContent="Notes can't be saved yet. Sign in first."; return; }
+  $("nSave").disabled = true;
+  const k = dkey(new Date());
+  try{ await db.doc("notes/n"+Date.now().toString(36)).set({text, created:k, updated:k}); $("nText").value=""; $("nMsg").textContent="Saved."; }
+  catch(e){ $("nMsg").textContent="Couldn't save. Your note is still in the box, try again."; }
+  finally{ $("nSave").disabled = false; }
+});
+$("neCancel").onclick = ()=>$("ndlg").close();
+$("neForm").addEventListener("submit", async ev=>{
+  ev.preventDefault();
+  const text = $("neText").value.trim(); if(!editingNote || !text) return;
+  $("ndlg").close();
+  try{ await db.doc("notes/"+editingNote.id).set({...strip(editingNote), text, updated:dkey(new Date())}); }
+  catch(e){ $("nMsg").textContent="Couldn't save that change."; }
+});
+$("neDel").onclick = async ()=>{
+  if(!editingNote) return;
+  if($("neDel").dataset.sure!=="1"){ $("neDel").dataset.sure="1"; $("neDel").textContent="Tap again to delete"; return; }
+  $("ndlg").close();
+  try{ await db.doc("notes/"+editingNote.id).delete(); }catch(e){}
+};
+claude.use("db").then(d=>{
+  if(!d){ notes=[]; drawNotes(); return; }
+  d.collection("notes").onSnapshot(s=>{
+    notes = s.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>String(b.updated||b.created).localeCompare(String(a.updated||a.created)) || b.id.localeCompare(a.id));
+    drawNotes();
+    $("syncNote").textContent = `Up to date as of ${timeWords(new Date())}.`;
+  },()=>{});
+}).catch(()=>{});
+
 /* ---- settings ---- */
 let notesDirty = false;
 $("aName").oninput = $("aNotes").oninput = ()=>{ notesDirty = true; };
@@ -1039,7 +1131,7 @@ These are their current notes, don't repeat them: ${NOTES || "none yet"}`;
 };
 
 drawHero(); drawEvents(); drawMail();
-drawProjects(); route();
+drawProjects(); drawNotes(); route();
 setInterval(()=>{drawHero();drawEvents();drawNudges()},60000);
 }
 </script>

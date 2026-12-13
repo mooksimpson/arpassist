@@ -158,31 +158,9 @@ dialog .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
 #pjAdd{display:flex;gap:8px;margin-top:12px}
 #pjNew{flex:1;font:inherit;font-size:18px;min-height:52px;padding:0 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
 </style>
-<dialog id="pjdlg">
-  <h2 id="pjName"></h2>
-  <p id="pjMeta"></p>
-  <ul id="pjTodos"></ul>
-  <form id="pjAdd">
-    <input id="pjNew" placeholder="Add a to-do" autocomplete="off" aria-label="New to-do">
-    <button class="b1" type="submit">Add</button>
-  </form>
-  <div class="btns">
-    <button id="pjEdit" class="b2" type="button">Edit project</button>
-    <button id="pjClose" class="b1" type="button" style="margin-inline-start:auto">Done</button>
-  </div>
-</dialog>
 
-<dialog id="ndlg">
-  <form id="neForm" method="dialog">
-    <h2>Edit note</h2>
-    <textarea id="neText" rows="6" style="margin-top:14px"></textarea>
-    <div class="btns">
-      <button id="neDel" type="button" style="background:transparent;color:#c0392b;border:2px solid #c0392b">Delete</button>
-      <button id="neCancel" class="b2" type="button" style="margin-inline-start:auto">Cancel</button>
-      <button class="b1" type="submit">Save</button>
-    </div>
-  </form>
-</dialog>
+
+
 
 
 
@@ -391,6 +369,32 @@ dialog .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
   </section>
 </div></main>
 
+
+
+<dialog id="pjdlg">
+  <h2 id="pjName"></h2>
+  <p id="pjMeta"></p>
+  <ul id="pjTodos"></ul>
+  <form id="pjAdd">
+    <input id="pjNew" placeholder="Add a to-do" autocomplete="off" aria-label="New to-do">
+    <button class="b1" type="submit">Add</button>
+  </form>
+  <div class="btns">
+    <button id="pjEdit" class="b2" type="button">Edit project</button>
+    <button id="pjClose" class="b1" type="button" style="margin-inline-start:auto">Done</button>
+  </div>
+</dialog>
+<dialog id="ndlg">
+  <form id="neForm" method="dialog">
+    <h2>Edit note</h2>
+    <textarea id="neText" rows="6" style="margin-top:14px"></textarea>
+    <div class="btns">
+      <button id="neDel" type="button" style="background:transparent;color:#c0392b;border:2px solid #c0392b">Delete</button>
+      <button id="neCancel" class="b2" type="button" style="margin-inline-start:auto">Cancel</button>
+      <button class="b1" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
 <dialog id="pdlg">
   <form id="pform" method="dialog">
     <h2 id="pTitle">Project</h2>

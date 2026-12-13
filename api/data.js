@@ -32,8 +32,9 @@ export default async function handler(req, res) {
   if (!user) return;
   try {
     const owner = dataOwner(req, user);
-    // The first admin keeps the data entered before everyone had their own.
-    const legacyFallback = owner === String(user.email).toLowerCase() && isAdmin(owner);
+    // People who used the app before everyone had their own data start from that shared copy.
+    const legacyOwners = (process.env.LEGACY_OWNERS || "").toLowerCase().split(",").map(x => x.trim()).filter(Boolean);
+    const legacyFallback = legacyOwners.includes(owner) || (!legacyOwners.length && isAdmin(owner));
     if (req.method === "GET") {
       const store = await load(owner, { legacyFallback });
       // Starter key people only for the people being looked after, not for family admins.

@@ -15,7 +15,8 @@ export default async function handler(req, res) {
     else if (tool === "get_thread") payload = await getThread(user.rt, input);
     else if (tool === "send_message") {
       // Only send to people on the family-managed list, whatever the page asks for.
-      const store = await load(user.email, { legacyFallback: isAdmin(user.email) });
+      const legacyOwners = (process.env.LEGACY_OWNERS || "").toLowerCase().split(",").map(x => x.trim());
+      const store = await load(user.email, { legacyFallback: legacyOwners.includes(String(user.email).toLowerCase()) || isAdmin(user.email) });
       const ok = new Set(Object.values(store.contacts || {}).map(c => String(c.email).toLowerCase()));
       const to = [].concat(input.to || []).map(s => String(s).toLowerCase().trim());
       if (!to.length || to.some(a => !ok.has(a))) return res.status(403).json({ error: "not_a_contact" });

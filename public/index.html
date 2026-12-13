@@ -514,7 +514,29 @@ dialog{border-radius:18px;border:1px solid var(--line);box-shadow:0 30px 80px -2
 #pjTodos input[type=checkbox]{accent-color:var(--brass)}
 
 #home-foot{padding:18px 0 44px}
-#home-foot a{color:var(--soft);font-weight:500;font-size:15px}
+#home-foot a{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border:1px solid color-mix(in srgb,var(--ink) 28%,transparent);border-radius:10px;background:var(--bg);color:var(--ink);font-weight:600;font-size:16px;text-decoration:none;box-shadow:0 1px 2px #14233a1f}
+
+/* ---- anything you can tap looks tappable ---- */
+/* tabs: real buttons, the current one filled */
+#tabs{padding:10px 0}
+#tabs .row{gap:6px}
+#tabs button{border:1px solid color-mix(in srgb,var(--ink) 22%,transparent);border-radius:10px;background:var(--card);color:var(--ink);font-weight:600;min-height:50px;box-shadow:0 1px 2px #14233a1f}
+#tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);box-shadow:inset 0 -3px 0 var(--brass)}
+/* buttons: a visible edge and a slight lift */
+.b2,#people button,.pcard .acts > :not(:first-child):not(.off){border:1px solid color-mix(in srgb,var(--ink) 28%,transparent)!important;box-shadow:0 1px 2px #14233a1f}
+.b1,#go,.pcard .acts > :first-child:not(.off){box-shadow:0 2px 6px -2px #14233a66}
+.mode{border:1px solid color-mix(in srgb,var(--ink) 22%,transparent);box-shadow:0 2px 6px -3px #14233a40}
+button:active,.pcard .acts a:active,#home-foot a:active,.list li[role=button]:active{transform:translateY(1px);box-shadow:none}
+button:disabled{box-shadow:none!important}
+/* rows that open something get a box and an arrow; plain information stays plain */
+.list li[role=button]{background:var(--card);border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);border-radius:12px;margin-bottom:8px;padding:14px 40px 14px 14px;position:relative;box-shadow:0 1px 2px #14233a14}
+.list li[role=button]::after{content:"";position:absolute;right:16px;top:50%;width:10px;height:10px;border-right:2px solid var(--soft);border-top:2px solid var(--soft);transform:translateY(-50%) rotate(45deg)}
+.list:has(li[role=button]){border-top:0}
+#notes{margin-top:16px}
+@media (hover:hover){
+  #tabs button:not([aria-selected=true]):hover,.b2:hover,.mode:hover,.list li[role=button]:hover,#home-foot a:hover{border-color:var(--ink)!important}
+  .b1:hover,#go:hover{filter:brightness(1.15)}
+}
 #settings h1{font-family:var(--display);font-weight:400}
 </style>
 <script>

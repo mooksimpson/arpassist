@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#0d2440">
 <script src="/shim.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Libre+Caslon+Display&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--sky:light-dark(#cfe6fb,#0e2238);--bg:light-dark(#ffffff,#0a1522);--ink:light-dark(#0d2440,#eaf2fb);--soft:light-dark(#4a6178,#9fb3c8);--line:light-dark(#dbe6f1,#1f3349);--sun:#ff8a1f;--card:light-dark(#f3f8fd,#112033)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -70,8 +70,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 </div></section>
 <section id="next"><div class="wrap"><div class="nextc">
   <div class="lead" id="nLead">Next up</div>
-  <div class="big" id="nTitle">Loading…</div>
-  <div class="sub" id="nWhen"></div>
+  <div class="nrow"><div class="ntime" id="nTime"></div><div class="nbody">
+    <div class="big" id="nTitle">Loading…</div>
+    <div class="sub" id="nWhen"></div>
+  </div></div>
 </div></div></section>
 
 
@@ -203,7 +205,7 @@ dialog .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
     <input id="q" type="text" placeholder="What's on this afternoon?" autocomplete="off" aria-label="Your question">
     <button id="go" type="submit">Ask</button>
   </form>
-  <p class="hint">Try: "How do I send an email to Mark?", "What's on next week?", "What was I meant to do in the garden?" Visual assist takes a photo of something so you can ask about it. On a computer you can paste a screenshot instead (Windows + Shift + S, then Ctrl + V).</p>
+  <p class="hint">Try "How do I email Mark?" or "What's on next week?"</p>
   <div id="answer" hidden aria-live="polite"></div>
 </div></section>
 </div>
@@ -228,6 +230,7 @@ dialog .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
 .pcard .nm{font-size:24px;font-weight:700;margin-bottom:10px;overflow-wrap:anywhere}
 .pcard .acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .pcard .acts a,.pcard .acts button{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:14px;font:inherit;font-weight:700;font-size:18px;text-decoration:none;background:var(--ink);color:var(--bg);border:0;cursor:pointer}
+.pcard .acts > :not(:first-child):not(.off){background:transparent;color:var(--ink);border:1px solid var(--line)}
 .pcard .acts .off{background:transparent;color:var(--soft);border:2px dashed var(--line);font-weight:400;font-size:15px}
 </style>
 <section class="blk"><div class="wrap">
@@ -421,6 +424,99 @@ dialog .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
   </form>
 </dialog>
 
+<style id="lux">
+/* Design: a private daybook on a yacht. Sail white, harbour navy, one polished-brass accent. */
+:root{
+  --bg:light-dark(#F8F9F7,#0F1B2D); --ink:light-dark(#14233A,#EEF1EC); --soft:light-dark(#5B6676,#A3AFBF);
+  --line:light-dark(#DDE2E6,#24364F); --card:light-dark(#EDF0F2,#16263C); --sun:light-dark(#A8823A,#C9A35A);
+  --sky:var(--bg); --brass:light-dark(#A8823A,#C9A35A); --brasstint:light-dark(#F4EDE0,#2A2618);
+  --serif:"Libre Caslon Text",Georgia,serif; --display:"Libre Caslon Display","Libre Caslon Text",Georgia,serif;
+}
+body{font:17px/1.55 Figtree,system-ui,sans-serif;letter-spacing:.005em}
+h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:0}
+h2{font-size:25px}
+
+/* tabs: quiet text with a brass underline */
+#tabs{background:var(--bg);box-shadow:none;border-bottom:1px solid var(--line);padding:6px 0 0}
+#tabs .row{gap:0}
+#tabs button{background:transparent;color:var(--soft);border:0;border-radius:0;font-weight:500;font-size:16px;min-height:52px;padding:6px 4px;border-bottom:3px solid transparent}
+#tabs button[aria-selected=true]{background:transparent;color:var(--ink);font-weight:700;border-bottom-color:var(--brass)}
+#soon{background:var(--brasstint);color:var(--ink);border:1px solid var(--brass);font-weight:600;font-size:17px;margin:8px 0 10px}
+#managing{background:var(--ink)!important;color:var(--bg)!important;font-weight:500!important}
+
+/* greeting */
+#hero{background:var(--bg);padding:34px 0 6px}
+#hello{font-family:var(--display);font-size:clamp(40px,10vw,56px);line-height:1.02;font-weight:400}
+#when{font-size:19px;margin-top:10px;color:var(--soft)}
+#sunrow{margin-top:10px;gap:4px;flex-direction:column;align-items:flex-start}
+#status,#syncNote{font-size:13px;color:var(--soft)}
+
+/* next up: the diary entry */
+#next{padding:18px 0 0}
+.nextc{background:transparent;border:0;border-top:1px solid var(--ink);border-bottom:1px solid var(--line);border-radius:0;padding:18px 0}
+.nextc .lead{font-size:14px;color:var(--brass);font-weight:600}
+.nrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:baseline;margin-top:6px}
+.ntime{font-family:var(--display);font-size:clamp(34px,9vw,46px);line-height:1;white-space:nowrap}
+.ntime:empty{display:none}
+.nextc .big{font-family:var(--serif);font-size:24px;line-height:1.2;margin:0 0 4px;font-weight:400}
+.nextc .sub{font-size:16px;color:var(--soft)}
+
+/* nudge */
+#nudge{padding:26px 0 0}
+.nud{background:var(--brasstint);border:1px solid color-mix(in srgb,var(--brass) 55%,transparent);border-left:1px solid color-mix(in srgb,var(--brass) 55%,transparent);border-radius:14px;padding:18px 20px}
+.nud .lead{color:var(--brass);font-weight:600;font-size:14px}
+.nud .big{font-family:var(--serif);font-weight:400;font-size:24px}
+.nud .sub{font-size:15px}
+
+/* lists become calm rows */
+section.blk{padding:30px 0 4px}
+.list{gap:0;border-top:1px solid var(--line)}
+.list li{background:transparent;border-radius:0;border-bottom:1px solid var(--line);padding:14px 2px;grid-template-columns:6em minmax(0,1fr)}
+.list .t{font-weight:600;font-size:17px;font-variant-numeric:tabular-nums}
+.list .w{font-size:18px}
+.list .sub{font-size:15px}
+.list li.now{outline:0;box-shadow:inset 3px 0 0 var(--brass);padding-left:12px}
+.list li .kind{color:var(--brass)!important;font-weight:600;font-size:14px!important}
+.list .empty,.empty{font-size:17px}
+#notes li{grid-template-columns:4.5em minmax(0,1fr)}
+.sample{font-size:13px}
+
+/* buttons and fields */
+button{border-radius:10px;min-height:48px;padding:0 20px}
+.b1,#go{background:var(--ink);color:var(--bg);font-weight:600}
+.b2{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+input,textarea,select,#q,#cText,#nText,#nFind,#pjNew{border-width:1px!important;border-radius:10px!important}
+#q,#cText,#nText{font-size:18px!important}
+
+/* help */
+#modes{gap:10px}
+.mode{background:var(--bg);border:1px solid var(--line);border-radius:14px;font-weight:600;font-size:17px;min-height:118px}
+.mode svg{color:var(--brass)}
+.mode.on{background:var(--brasstint);border-color:var(--brass);color:var(--ink)}
+#answer{background:var(--card);border-radius:14px;font-size:19px}
+
+/* comms */
+.pcard{background:transparent;border-radius:0;border-bottom:1px solid var(--line);padding:16px 0}
+#ppl{gap:0;border-top:1px solid var(--line)}
+.pcard .nm{font-family:var(--serif);font-weight:400;font-size:25px;margin-bottom:12px}
+.pcard .acts{gap:8px}
+.pcard .acts a,.pcard .acts button{background:var(--ink);color:var(--bg);border-radius:10px;font-weight:600;font-size:17px;min-height:52px}
+.pcard .acts .off{background:transparent;color:var(--soft);border:1px solid var(--line);border-radius:10px;font-size:13px;display:flex;align-items:center;justify-content:center;text-align:center;padding:4px 6px}
+#people button{background:transparent;border:1px solid var(--line);border-radius:999px;font-weight:600}
+#people button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#reader,#cCheck,#nTodo{border-radius:14px;border-left-width:1px}
+#cCheck,#nTodo{background:var(--brasstint);border:1px solid color-mix(in srgb,var(--brass) 55%,transparent)}
+
+/* dialogs */
+dialog{border-radius:18px;border:1px solid var(--line);box-shadow:0 30px 80px -20px #0a142466}
+#pjTodos li{background:transparent;border-bottom:1px solid var(--line);border-radius:0;padding:12px 2px}
+#pjTodos{gap:0;border-top:1px solid var(--line)}
+#pjTodos input[type=checkbox]{accent-color:var(--brass)}
+
+#home-foot{padding:18px 0 44px}
+#home-foot a{color:var(--soft);font-weight:500;font-size:15px}
+#settings h1{font-family:var(--display);font-weight:400}
+</style>
 <script>
 {
 let NAME = "", NOTES = ""; // set from "What it knows about you"
@@ -528,10 +624,11 @@ function drawNext(){
   const nxt = ev.find(e=>e.start>now);
   const t1 = dayStart(now,1), t2 = dayStart(now,2);
   const T=$("nTitle"), W2=$("nWhen"), L=$("nLead");
+  const NT=$("nTime"); NT.textContent="";
   if(!events){ T.textContent="Loading…"; W2.textContent=""; }
-  else if(cur){ L.textContent="On now"; T.textContent=cur.title; W2.textContent=`Until ${timeWords(cur.end)}${cur.where?`, at ${cur.where}`:""}${nxt&&nxt.start<t1?`. After that: ${nxt.title} at ${timeWords(nxt.start)}.`:""}`; }
-  else if(nxt && nxt.start<t1){ L.textContent="Next up"; T.textContent=nxt.title; const u=until(nxt.start); W2.textContent=`${timeWords(nxt.start)}${u?`, ${u}`:""}${nxt.where?`. At ${nxt.where}`:""}`; }
-  else if(nxt && nxt.start<t2){ L.textContent="Nothing else today"; T.textContent=`Tomorrow: ${nxt.title}`; W2.textContent=`${timeWords(nxt.start)}${nxt.where?`, at ${nxt.where}`:""}`; }
+  else if(cur){ L.textContent="On now"; NT.textContent="Now"; T.textContent=cur.title; W2.textContent=`Until ${timeWords(cur.end)}${cur.where?`, at ${cur.where}`:""}${nxt&&nxt.start<t1?`. After that: ${nxt.title} at ${timeWords(nxt.start)}.`:""}`; }
+  else if(nxt && nxt.start<t1){ L.textContent="Next up"; NT.textContent=timeWords(nxt.start); T.textContent=nxt.title; const u=until(nxt.start); W2.textContent=`${u?u[0].toUpperCase()+u.slice(1):""}${nxt.where?`${u?". ":""}At ${nxt.where}`:""}`; }
+  else if(nxt && nxt.start<t2){ L.textContent="Nothing else today. Tomorrow"; NT.textContent=timeWords(nxt.start); T.textContent=nxt.title; W2.textContent=nxt.where?`At ${nxt.where}`:""; }
   else { L.textContent="Next up"; T.textContent="Nothing on today or tomorrow"; W2.textContent=""; }
   // banner: within the hour before something starts
   const S=$("soon");
@@ -645,7 +742,7 @@ function drawProjects(){
     for(const p of order){
       if(!edit && p.finished) continue;
       const td = todosOf(p), left = td.filter(t=>!t.done).length;
-      const el = li(p.kind||"Project", p.name, `${td.length?`${td.length-left} of ${td.length} to-dos done. `:""}${nextStep(p)?`Next: ${nextStep(p)}. `:""}${dueWords(p)?dueWords(p)[0].toUpperCase()+dueWords(p).slice(1)+". ":""}${p.finished?"Finished.":lastWords(p)}${p.when&&p.when!=="any"?`. Nudges in the ${p.when}`:""}`, p.finished?"fin":"");
+      const el = li(p.kind||"Project", p.name, `${td.length?`${td.length-left} of ${td.length} to-dos done. `:""}${nextStep(p)?`Next: ${nextStep(p)}. `:""}${dueWords(p)?dueWords(p)[0].toUpperCase()+dueWords(p).slice(1)+". ":""}${p.finished?"Finished.":lastWords(p)[0].toUpperCase()+lastWords(p).slice(1)}${p.when&&p.when!=="any"?`. Nudges in the ${p.when}`:""}`, p.finished?"fin":"");
       el.firstChild.classList.add("kind");
       if(edit){
         el.tabIndex = 0; el.setAttribute("role","button"); el.style.cursor="pointer";

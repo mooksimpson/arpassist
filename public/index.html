@@ -128,7 +128,7 @@ dialog .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
 #pDel{background:transparent;color:#c0392b;border:2px solid #c0392b}
 </style>
 <section class="blk"><div class="wrap">
-  <h2>On the go</h2>
+  <div class="hrow"><h2>On the go</h2><button id="addp2" class="b2" type="button">Add a project</button></div>
   <ul class="list" id="projects"></ul>
   <p class="sample" id="projNote"></p>
 </div></section>
@@ -151,6 +151,32 @@ dialog .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
   <ul class="list" id="notes"></ul>
   <p class="sample" id="nMsg">Tap a note to change or delete it.</p>
 </div></section>
+
+<style>
+#pjdlg h2{margin-bottom:4px;overflow-wrap:anywhere}
+#pjMeta{color:var(--soft);font-size:16px;margin:0 0 14px}
+#pjTodos{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#pjTodos li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:10px 12px}
+#pjTodos input[type=checkbox]{width:30px;height:30px;accent-color:var(--ink)}
+#pjTodos label{font-size:19px;overflow-wrap:anywhere;cursor:pointer}
+#pjTodos li.done label{text-decoration:line-through;color:var(--soft)}
+#pjTodos .rm{min-height:40px;padding:0 12px;font-size:15px;background:transparent;color:var(--soft);border:2px solid var(--line)}
+#pjAdd{display:flex;gap:8px;margin-top:12px}
+#pjNew{flex:1;font:inherit;font-size:18px;min-height:52px;padding:0 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+</style>
+<dialog id="pjdlg">
+  <h2 id="pjName"></h2>
+  <p id="pjMeta"></p>
+  <ul id="pjTodos"></ul>
+  <form id="pjAdd">
+    <input id="pjNew" placeholder="Add a to-do" autocomplete="off" aria-label="New to-do">
+    <button class="b1" type="submit">Add</button>
+  </form>
+  <div class="btns">
+    <button id="pjEdit" class="b2" type="button">Edit project</button>
+    <button id="pjClose" class="b1" type="button" style="margin-inline-start:auto">Done</button>
+  </div>
+</dialog>
 
 <dialog id="ndlg">
   <form id="neForm" method="dialog">
@@ -342,7 +368,7 @@ dialog .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
     <h2 id="pTitle">Project</h2>
     <label for="pName">What is it?</label>
     <input id="pName" required placeholder="Vegetable garden">
-    <label for="pNext">Next small step</label>
+    <label for="pNext">Next small step (or add to-dos after saving)</label>
     <input id="pNext" placeholder="Water the tomatoes">
     <label for="pKind">Kind</label>
     <select id="pKind"><option>Housework</option><option>Organising</option><option>Repairs</option><option>Painting</option><option>Garden</option><option>Other</option></select>
@@ -562,12 +588,16 @@ function drawNudges(){
   for(const p of list){
     const c = document.createElement("div"); c.className="nud";
     const a = document.createElement("div"); a.className="lead"; a.textContent = leadFor(p);
-    const b = document.createElement("div"); b.className="big"; b.textContent = p.next || p.name;
+    const b = document.createElement("div"); b.className="big"; b.textContent = nextStep(p) || p.name;
     const s = document.createElement("div"); s.className="sub"; s.textContent = `${p.kind||"Project"}: ${p.name}, ${dueWords(p) ? dueWords(p)+", " : ""}${lastWords(p)}`;
     const r = document.createElement("div"); r.className="btns";
     const d = document.createElement("button"); d.type="button"; d.className="b1"; d.textContent="Done it";
     const n = document.createElement("button"); n.type="button"; n.className="b2"; n.textContent="Not today";
-    d.onclick = ()=>saveP(p.id,{...strip(p),lastDone:dkey(new Date()),snoozeUntil:""});
+    d.onclick = ()=>{
+      const t = nextTodo(p), today = dkey(new Date());
+      const todos = t ? todosOf(p).map(x=>x.id===t.id?{...x,done:true,doneOn:today}:x) : todosOf(p);
+      saveP(p.id,{...strip(p),todos,lastDone:today,snoozeUntil:""});
+    };
     n.onclick = ()=>saveP(p.id,{...strip(p),snoozeUntil:dkey(dayStart(new Date(),1))});
     d.style.marginInlineStart="auto"; r.append(n,d); c.append(a,b,s,r); box.appendChild(c);
   }
@@ -581,18 +611,26 @@ function drawProjects(){
     const order = [...projects].sort((a,b)=>(a.finished-b.finished)||((W[b.importance]||2)-(W[a.importance]||2))||String(a.name).localeCompare(b.name));
     for(const p of order){
       if(!edit && p.finished) continue;
-      const el = li(p.kind||"Project", p.name, `${p.next?`Next: ${p.next}. `:""}${dueWords(p)?dueWords(p)[0].toUpperCase()+dueWords(p).slice(1)+". ":""}${p.finished?"Finished.":lastWords(p)}${p.when&&p.when!=="any"?`. Nudges in the ${p.when}`:""}`, p.finished?"fin":"");
+      const td = todosOf(p), left = td.filter(t=>!t.done).length;
+      const el = li(p.kind||"Project", p.name, `${td.length?`${td.length-left} of ${td.length} to-dos done. `:""}${nextStep(p)?`Next: ${nextStep(p)}. `:""}${dueWords(p)?dueWords(p)[0].toUpperCase()+dueWords(p).slice(1)+". ":""}${p.finished?"Finished.":lastWords(p)}${p.when&&p.when!=="any"?`. Nudges in the ${p.when}`:""}`, p.finished?"fin":"");
       el.firstChild.classList.add("kind");
       if(edit){
         el.tabIndex = 0; el.setAttribute("role","button"); el.style.cursor="pointer";
         el.onclick = ()=>openEdit(p);
         el.onkeydown = e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault();openEdit(p)} };
-      } else el.style.cursor="default";
+      } else {
+        el.tabIndex = 0; el.setAttribute("role","button"); el.style.cursor="pointer";
+        el.onclick = ()=>openProject(p.id);
+        el.onkeydown = e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault();openProject(p.id)} };
+      }
       U.appendChild(el);
     }
   }
 }
 const strip = p => {const {id,...rest}=p;return rest};
+const todosOf = p => Array.isArray(p.todos) ? p.todos : [];
+const nextTodo = p => todosOf(p).find(t=>!t.done);
+const nextStep = p => (nextTodo(p)||{}).text || p.next || "";
 async function saveP(id, data){
   if(!db) return;
   try{ await db.doc("projects/"+id).set(data); }
@@ -627,7 +665,8 @@ $("pform").addEventListener("submit",ev=>{
   const name = $("pName").value.trim(); if(!name) return;
   const base = editing ? strip(editing) : {lastDone:"",snoozeUntil:""};
   const id = editing ? editing.id : "p"+Date.now().toString(36);
-  saveP(id,{...base,name,next:$("pNext").value.trim(),kind:$("pKind").value,importance:$("pImp").value,every:+$("pEvery").value,when:$("pWhen").value,due:$("pDue").value||"",finished:$("pFin").checked});
+  const isNew = !editing;
+  saveP(id,{...base,name,next:$("pNext").value.trim(),kind:$("pKind").value,importance:$("pImp").value,every:+$("pEvery").value,when:$("pWhen").value,due:$("pDue").value||"",finished:$("pFin").checked}).then(()=>{ if(isNew && db) openProject(id); });
   $("pDel").dataset.sure=""; $("pDel").textContent="Delete";
   $("pdlg").close();
 });
@@ -639,7 +678,7 @@ claude.use("db").then(d=>{
   db.collection("projects").onSnapshot(snap=>{
     clearTimeout(to); $("projNote").textContent="";
     projects = snap.docs.map(s=>({id:s.id,...s.data()}));
-    drawProjects(); drawNudges();
+    drawProjects(); drawNudges(); if(openPid) drawProjectDetail();
   }, ()=>{ clearTimeout(to); $("projNote").textContent="Projects couldn't load."; });
 }).catch(()=>{});
 
@@ -654,7 +693,7 @@ function briefing(){
   else s += `Still to come today: ${left.map(say).join(". ")}. `;
   if(events && tomorrow.length) s += `Tomorrow: ${tomorrow.map(say).join(". ")}. `;
   const nd = pickNudges();
-  if(nd.length) s += `A gentle nudge: ${nd.map(p=>p.next||p.name).join(", and maybe ")}, if you feel up to it. `;
+  if(nd.length) s += `A gentle nudge: ${nd.map(p=>nextStep(p)||p.name).join(", and maybe ")}, if you feel up to it. `;
   if(mails && mails.length) s += `You have ${mails.length} new email${mails.length>1?"s":""}, from ${[...new Set(mails.map(m=>m.from))].slice(0,4).join(", ")}.`;
   if(usingSample) s += " This is sample information for testing.";
   return s;
@@ -713,9 +752,9 @@ async function ask(q){
   const ctx = `Today is ${dateWords(n)} ${n.getFullYear()}, local time ${timeWords(n)}, time zone ${tz}.
 Calendar already loaded for today and tomorrow: ${JSON.stringify((events||[]).map(e=>({title:e.title,where:e.where,start:e.start.toString(),allDay:!!e.allDay})))}
 New unread email: ${JSON.stringify(mails||[])}
-Projects on the go (importance high/normal/low, lastDone date, due date): ${JSON.stringify((projects||[]).filter(p=>!p.finished).map(p=>({name:p.name,kind:p.kind,next:p.next,importance:p.importance,lastDone:p.lastDone||"never",due:p.due||""})))}
+Projects on the go (importance high/normal/low, lastDone date, due date): ${JSON.stringify((projects||[]).filter(p=>!p.finished).map(p=>({name:p.name,kind:p.kind,next:nextStep(p),todosLeft:todosOf(p).filter(t=>!t.done).map(t=>t.text),todosDone:todosOf(p).filter(t=>t.done).map(t=>t.text),importance:p.importance,lastDone:p.lastDone||"never",due:p.due||""})))}
 Their notes to self (things they wanted to remember, newest first): ${JSON.stringify((notes||[]).slice(0,80).map(n=>n.text))}
-Today's gentle nudges: ${JSON.stringify(pickNudges().map(p=>p.next||p.name))}`;
+Today's gentle nudges: ${JSON.stringify(pickNudges().map(p=>nextStep(p)||p.name))}`;
   const tools = mcp && !usingSample ? [
     {name:"get_events",description:"List Google Calendar events between two local times. Use for dates beyond today and tomorrow.",
      inputSchema:{type:"object",properties:{startTime:{type:"string",description:"Local ISO time, no Z, e.g. 2026-12-15T00:00:00"},endTime:{type:"string"}},required:["startTime","endTime"]},
@@ -1008,6 +1047,49 @@ $("cYes").onclick = async ()=>{
     $("cMsg").textContent = "It didn't send. Nothing went out. Try again in a minute, or ask family for help.";
   }finally{ sending=false; $("cYes").disabled=false; }
 };
+
+/* ---- project detail with to-dos ---- */
+let openPid = null;
+const curProject = ()=> (projects||[]).find(x=>x.id===openPid);
+function drawProjectDetail(){
+  const p = curProject();
+  if(!p){ if($("pjdlg").open) $("pjdlg").close(); return; }
+  $("pjName").textContent = p.name;
+  $("pjMeta").textContent = [p.kind, dueWords(p), p.finished?"finished":lastWords(p)].filter(Boolean).join(" · ");
+  const U = $("pjTodos"); U.replaceChildren();
+  const td = todosOf(p);
+  if(!td.length){ const e=document.createElement("li"); e.style.gridTemplateColumns="1fr"; const s=document.createElement("span"); s.className="empty"; s.textContent="No to-dos yet. Add the first small step below."; e.appendChild(s); U.appendChild(e); }
+  const sorted = [...td.filter(t=>!t.done), ...td.filter(t=>t.done)];
+  for(const t of sorted){
+    const row = document.createElement("li"); if(t.done) row.className="done";
+    const cb = document.createElement("input"); cb.type="checkbox"; cb.checked=!!t.done; cb.id="td-"+t.id;
+    const lb = document.createElement("label"); lb.htmlFor=cb.id; lb.textContent=t.text;
+    const rm = document.createElement("button"); rm.type="button"; rm.className="rm"; rm.textContent="Remove";
+    cb.onchange = ()=>{
+      const today = dkey(new Date());
+      const todos = todosOf(p).map(x=>x.id===t.id?{...x,done:cb.checked,doneOn:cb.checked?today:""}:x);
+      saveP(p.id,{...strip(p),todos,...(cb.checked?{lastDone:today,snoozeUntil:""}:{})});
+    };
+    rm.onclick = ()=>{
+      if(rm.dataset.sure!=="1"){ rm.dataset.sure="1"; rm.textContent="Sure?"; return; }
+      saveP(p.id,{...strip(p),todos:todosOf(p).filter(x=>x.id!==t.id)});
+    };
+    row.append(cb,lb,rm); U.appendChild(row);
+  }
+}
+function openProject(id){ openPid = id; drawProjectDetail(); $("pjNew").value=""; $("pjdlg").showModal(); }
+$("pjAdd").addEventListener("submit", ev=>{
+  ev.preventDefault();
+  const p = curProject(), text = $("pjNew").value.trim();
+  if(!p || !text) return;
+  if(!db){ $("projNote").textContent="Sign in first to save."; return; }
+  const todos = [...todosOf(p), {id:"t"+Date.now().toString(36), text, done:false}];
+  $("pjNew").value=""; $("pjNew").focus();
+  saveP(p.id,{...strip(p),todos});
+});
+$("pjClose").onclick = ()=>{ $("pjdlg").close(); openPid=null; };
+$("pjEdit").onclick = ()=>{ const p=curProject(); $("pjdlg").close(); if(p) openEdit(p); };
+$("addp2").onclick = ()=>openEdit(null);
 
 /* ---- notes to self ---- */
 let notes = null, editingNote = null;

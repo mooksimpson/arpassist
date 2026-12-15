@@ -678,10 +678,13 @@ function drawEvents(){
   const T = $("today"), M = $("tomorrow");
   if(!events){emptyMsg(T,"Loading…");emptyMsg(M,"Loading…");return}
   T.replaceChildren(); M.replaceChildren();
+  // finished events drop off; all-day ones stay until the day ends
+  const left = today.filter(e=>e.allDay || !e.end || e.end > now);
   if(!today.length) emptyMsg(T,"Nothing on the calendar today.");
-  for(const e of today){
-    const done = e.end && e.end < now, isNow = !e.allDay && e.start<=now && e.end && e.end>now;
-    T.appendChild(li(e.allDay?"All day":timeWords(e.start), e.title, [e.where, e.cal].filter(Boolean).join(", "), done?"done":isNow?"now":""));
+  else if(!left.length) emptyMsg(T,"That's everything for today.");
+  for(const e of left){
+    const isNow = !e.allDay && e.start<=now && e.end && e.end>now;
+    T.appendChild(li(e.allDay?"All day":timeWords(e.start), e.title, [e.where, e.cal].filter(Boolean).join(", "), isNow?"now":""));
   }
   if(!tomorrow.length) emptyMsg(M,"Nothing on the calendar tomorrow.");
   for(const e of tomorrow) M.appendChild(li(e.allDay?"All day":timeWords(e.start), e.title, [e.where, e.cal].filter(Boolean).join(", ")));

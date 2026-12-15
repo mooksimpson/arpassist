@@ -9,7 +9,7 @@ const TOOLS = {
   get_events: {
     description: "List Google Calendar events between two local times, e.g. startTime 2026-12-15T00:00:00. Use for dates beyond today and tomorrow.",
     input_schema: { type: "object", properties: { startTime: { type: "string" }, endTime: { type: "string" } }, required: ["startTime", "endTime"] },
-    run: (u, i, tz) => listEvents(u.rt, { startTime: i.startTime, endTime: i.endTime, pageSize: 100 }, tz),
+    run: (u, i, tz, ctx) => listEvents(u.rt, { startTime: i.startTime, endTime: i.endTime, pageSize: 100, calendarIds: ctx.calendarIds }, tz),
   },
   search_email: {
     description: "Search Gmail with Gmail query syntax, e.g. 'from:adam newer_than:7d'. Returns thread ids, subjects, senders and snippets. Don't copy email addresses from these previews.",
@@ -30,7 +30,7 @@ export default async function handler(req, res) {
   if (!user) return;
   if (!process.env.ANTHROPIC_API_KEY) return res.status(503).json({ error: "no_api_key" });
 
-  const { prompt, tools = [], images = [], modelTier = "default", tzOffset = 0 } = req.body || {};
+  const { prompt, tools = [], images = [], modelTier = "default", tzOffset = 0, calendarIds = "auto" } = req.body || {};
   if (!prompt || typeof prompt !== "string") return res.status(400).json({ error: "no_prompt" });
 
   const client = new Anthropic();
@@ -59,7 +59,7 @@ export default async function handler(req, res) {
         if (b.type !== "tool_use") continue;
         let out;
         try {
-          out = JSON.stringify(await TOOLS[b.name].run(user, b.input || {}, tzOffset)).slice(0, 15000);
+          out = JSON.stringify(await TOOLS[b.name].run(user, b.input || {}, tzOffset, { calendarIds })).slice(0, 15000);
         } catch (e) {
           out = JSON.stringify({ error: e.message || "tool_failed" });
         }

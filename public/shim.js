@@ -62,6 +62,7 @@
       images,
       modelTier: opts.modelTier || "default",
       tzOffset: tz(),
+      calendarIds: window.__calIds || "auto",
     }, opts.signal);
     if (opts.onText) opts.onText({ text: j.text, delta: j.text });
     return { text: j.text, truncated: false };

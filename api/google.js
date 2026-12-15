@@ -1,6 +1,6 @@
 // The page calls this for calendar and email, the same way it called the Claude connectors.
 import { requireUser, isAdmin } from "../lib/session.js";
-import { listEvents, searchThreads, getThread, sendMessage } from "../lib/google.js";
+import { listEvents, listCalendars, searchThreads, getThread, sendMessage } from "../lib/google.js";
 import { load } from "../lib/store.js";
 
 export default async function handler(req, res) {
@@ -11,6 +11,7 @@ export default async function handler(req, res) {
   try {
     let payload;
     if (tool === "list_events") payload = await listEvents(user.rt, input, tzOffset);
+    else if (tool === "list_calendars") payload = await listCalendars(user.rt);
     else if (tool === "search_threads") payload = await searchThreads(user.rt, input);
     else if (tool === "get_thread") payload = await getThread(user.rt, input);
     else if (tool === "send_message") {

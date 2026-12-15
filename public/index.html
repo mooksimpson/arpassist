@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#0d2440">
 <script src="/shim.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Libre+Caslon+Display&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Michroma&family=Libre+Caslon+Display&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--sky:light-dark(#cfe6fb,#0e2238);--bg:light-dark(#ffffff,#0a1522);--ink:light-dark(#0d2440,#eaf2fb);--soft:light-dark(#4a6178,#9fb3c8);--line:light-dark(#dbe6f1,#1f3349);--sun:#ff8a1f;--card:light-dark(#f3f8fd,#112033)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -25,6 +25,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 </style>
 </head>
 <body>
+<header id="brand"><div class="wrap"><span>Arpassist</span></div></header>
 <main id="home">
 <style>
 #tabs{position:sticky;top:0;z-index:5;background:var(--ink);padding:10px 0;box-shadow:0 2px 10px #0003}
@@ -470,9 +471,11 @@ dialog .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
 <style id="lux">
 /* Design: a private daybook on a yacht. Sail white, harbour navy, one polished-brass accent. */
 :root{
-  --bg:light-dark(#F8F9F7,#0F1B2D); --ink:light-dark(#14233A,#EEF1EC); --soft:light-dark(#5B6676,#A3AFBF);
-  --line:light-dark(#DDE2E6,#24364F); --card:light-dark(#EDF0F2,#16263C); --sun:light-dark(#A8823A,#C9A35A);
-  --sky:var(--bg); --brass:light-dark(#A8823A,#C9A35A); --brasstint:light-dark(#F4EDE0,#2A2618);
+  --bg:light-dark(#F7F8FA,#081A38); --ink:light-dark(#0C1F45,#EEF2F8); --soft:light-dark(#566278,#A9B4C6);
+  --line:light-dark(#D5DBE4,#1E3561); --card:light-dark(#ECF0F6,#0F2550); --sun:light-dark(#1D4E9E,#8FB2EA);
+  --sky:var(--bg);
+  --racing:#1D4E9E; --silver:light-dark(#9AA4B2,#B9C2CE); --silverlight:light-dark(#C9D0DA,#5A6A86);
+  --brass:light-dark(#1D4E9E,#B9C2CE); --brasstint:light-dark(#EEF2F9,#10285A);
   --serif:"Libre Caslon Text",Georgia,serif; --display:"Libre Caslon Display","Libre Caslon Text",Georgia,serif;
 }
 body{font:17px/1.55 Figtree,system-ui,sans-serif;letter-spacing:.005em}
@@ -581,6 +584,21 @@ button:disabled{box-shadow:none!important}
   .b1:hover,#go:hover{filter:brightness(1.15)}
 }
 #settings h1{font-family:var(--display);font-weight:400}
+
+/* ---- racing blue and silver ---- */
+#brand{background:linear-gradient(180deg,#235BB2 0%,#1D4E9E 55%,#173F82 100%);border-bottom:2px solid #C9D0DA;box-shadow:inset 0 1px 0 #ffffff30}
+#brand .wrap{display:flex;align-items:center;justify-content:center;min-height:74px}
+#brand span{font-family:Michroma,"Figtree",sans-serif;font-size:clamp(24px,6.6vw,34px);letter-spacing:.14em;color:#E6EAF0;background:linear-gradient(180deg,#FFFFFF 0%,#D9DEE6 45%,#A9B2BF 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding-left:.14em}
+#tabs{border-bottom:1px solid var(--silverlight)}
+#tabs button{border-color:var(--silverlight)}
+#tabs button[aria-selected=true]{background:var(--racing);border-color:var(--racing);color:#fff;box-shadow:inset 0 -3px 0 #C9D0DA}
+.b1,#go,.pcard .acts > :first-child:not(.off){background:var(--racing)!important;color:#fff!important}
+.nextc{border-top:2px solid var(--silver)}
+.nud,#cCheck,#nTodo{border-color:var(--silver)!important}
+.list li[role=button]::after{border-color:var(--silver)}
+.list li[role=button]{border-color:var(--silverlight)}
+.list,.list li,.pcard,#ppl,#pjTodos li{border-color:var(--silverlight)}
+#managing{background:var(--racing)!important}
 </style>
 <script>
 {

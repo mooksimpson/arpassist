@@ -28,7 +28,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 <header id="brand"><div class="wrap"><button id="brandBtn" type="button" aria-label="Arpassist"><img src="/img/logotype.png" alt="Arpassist" width="802" height="180"></button></div></header>
 <div id="splash" hidden role="dialog" aria-label="Arpapa">
   <img id="splashLogo" src="/img/logo.png" alt="Arpassist">
-  <p id="splashLine">Arpapa: aging like a fine racing car</p>
+  <div>
+    <p id="splashLine">Arpapa: aging like a fine racing car</p>
+    <p id="splashQuote">Sufficient unto the day is the evil thereof.</p>
+  </div>
 </div>
 <main id="home">
 <style>
@@ -69,8 +72,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
   <h1 id="hello">&nbsp;</h1>
   <div id="when">&nbsp;</div>
   <div id="sunrow">
-    <span id="status">Connecting to your calendar and email…</span>
-    <span id="syncNote"></span>
   </div>
 </div></section>
 <section id="next" hidden><div class="wrap"><div class="nextc">
@@ -399,6 +400,11 @@ dialog .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
   </section>
 
   <section class="blk">
+    <h2>Connection</h2>
+    <p class="hint"><span id="status">Connecting to your calendar and email…</span><br><span id="syncNote"></span></p>
+  </section>
+
+  <section class="blk">
     <h2>Signed in</h2>
     <p class="hint"><a href="/api/auth/logout" style="color:var(--ink);font-weight:700">Sign out of this device</a></p>
   </section>
@@ -600,6 +606,7 @@ button:disabled{box-shadow:none!important}
   background:linear-gradient(180deg,#081a3899 0%,#081a3800 30%,#081a3800 55%,#081a38e6 100%),url(/img/bugatti.jpg) 28% center/cover no-repeat,#164F8F}
 @media (min-aspect-ratio:4/3){#splash{background-position:center,center 40%}}
 #splashLogo{width:min(560px,86vw);height:auto;filter:drop-shadow(0 10px 24px #0008)}
+#splashQuote{margin:14px auto 0;font-family:var(--serif);font-style:italic;font-size:clamp(18px,4.4vw,24px);color:#fff;opacity:.92;text-shadow:0 2px 10px #000c;max-width:22em;text-wrap:balance}
 #splashLine{margin:0;text-wrap:balance;font-family:var(--serif);font-size:clamp(30px,7vw,46px);line-height:1.2;color:#fff;text-shadow:0 2px 12px #000c;max-width:16em}
 @media (prefers-reduced-motion:no-preference){#splash:not([hidden]){animation:splashIn .35s ease-out}@keyframes splashIn{from{opacity:0}to{opacity:1}}}
 #brand span.old{font-family:Michroma,"Figtree",sans-serif;font-size:clamp(24px,6.6vw,34px);letter-spacing:.14em;color:#E6EAF0;background:linear-gradient(180deg,#FFFFFF 0%,#D9DEE6 45%,#A9B2BF 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding-left:.14em}

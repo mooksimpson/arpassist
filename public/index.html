@@ -25,7 +25,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 </style>
 </head>
 <body>
-<header id="brand"><div class="wrap"><button id="brandBtn" type="button" aria-label="Arpassist"><img src="/img/logotype.png" alt="Arpassist" width="800" height="262"></button></div></header>
+<header id="brand"><div class="wrap"><button id="brandBtn" type="button" aria-label="Arpassist"><img src="/img/logotype.png" alt="Arpassist" width="802" height="180"></button></div></header>
 <div id="splash" hidden role="dialog" aria-label="Arpapa">
   <img id="splashLogo" src="/img/logo.png" alt="Arpassist">
   <p id="splashLine">Arpapa: aging like a fine racing car</p>
@@ -590,16 +590,18 @@ button:disabled{box-shadow:none!important}
 #settings h1{font-family:var(--display);font-weight:400}
 
 /* ---- racing blue and silver ---- */
-#brand{background:var(--racegrad);border-bottom:2px solid #C9D0DA;box-shadow:inset 0 1px 0 #ffffff40}
-#brandBtn{background:transparent;border:0;padding:8px 6px;min-height:0;box-shadow:none;cursor:pointer;border-radius:8px}
-#brandBtn img{display:block;height:clamp(40px,11vw,56px);width:auto}
+/* engine-turned aluminium, like the dash of a 1930s Bugatti, with racing-blue piping */
+#brand{background:linear-gradient(180deg,#ffffff59 0%,#ffffff1a 45%,#0c1f4529 100%),url(/img/metal.jpg) 0 0/320px auto repeat,#C9CED6;
+  border-bottom:4px solid #1F6CBE;box-shadow:0 1px 0 #164F8F,inset 0 1px 0 #ffffff80,inset 0 -1px 0 #8C96A4}
+#brand .wrap{display:flex;align-items:center;justify-content:flex-start;min-height:0;height:clamp(70px,18vw,88px);padding-top:7px;padding-bottom:7px}
+#brandBtn{background:transparent;border:0;padding:0;min-height:0;height:100%;box-shadow:none;cursor:pointer;border-radius:6px}
+#brandBtn img{display:block;height:100%;width:auto;filter:drop-shadow(0 2px 3px #0c1f4559)}
 #splash{position:fixed;inset:0;z-index:100;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:7vh 24px 9vh;text-align:center;
   background:linear-gradient(180deg,#081a3899 0%,#081a3800 30%,#081a3800 55%,#081a38e6 100%),url(/img/bugatti.jpg) 28% center/cover no-repeat,#164F8F}
 @media (min-aspect-ratio:4/3){#splash{background-position:center,center 40%}}
 #splashLogo{width:min(560px,86vw);height:auto;filter:drop-shadow(0 10px 24px #0008)}
 #splashLine{margin:0;text-wrap:balance;font-family:var(--serif);font-size:clamp(30px,7vw,46px);line-height:1.2;color:#fff;text-shadow:0 2px 12px #000c;max-width:16em}
 @media (prefers-reduced-motion:no-preference){#splash:not([hidden]){animation:splashIn .35s ease-out}@keyframes splashIn{from{opacity:0}to{opacity:1}}}
-#brand .wrap{display:flex;align-items:center;justify-content:center;min-height:74px}
 #brand span.old{font-family:Michroma,"Figtree",sans-serif;font-size:clamp(24px,6.6vw,34px);letter-spacing:.14em;color:#E6EAF0;background:linear-gradient(180deg,#FFFFFF 0%,#D9DEE6 45%,#A9B2BF 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;padding-left:.14em}
 #tabs{border-bottom:1px solid var(--silverlight)}
 #tabs button{border-color:var(--silverlight)}

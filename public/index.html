@@ -73,7 +73,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
     <span id="syncNote"></span>
   </div>
 </div></section>
-<section id="next"><div class="wrap"><div class="nextc">
+<section id="next" hidden><div class="wrap"><div class="nextc">
   <div class="lead" id="nLead">Next up</div>
   <div class="nrow"><div class="ntime" id="nTime"></div><div class="nbody">
     <div class="big" id="nTitle">Loading…</div>
@@ -111,13 +111,13 @@ h2{font-size:28px;margin-bottom:14px}
 .sample{color:var(--soft);font-size:14px;margin:8px 0 0}
 </style>
 <section class="blk"><div class="wrap">
-  <h2>Today</h2>
+  <h2 id="hToday">Today</h2>
   <ul class="list" id="today"></ul>
   <p class="sample" id="sampleNote" hidden>Sample entries. Your own calendar shows here once it's connected.</p>
 </div></section>
 
 <section class="blk"><div class="wrap">
-  <h2>Tomorrow</h2>
+  <h2 id="hTomorrow">Tomorrow</h2>
   <ul class="list" id="tomorrow"></ul>
 </div></section>
 
@@ -137,11 +137,6 @@ dialog .chk input{width:24px;min-height:24px}
 dialog .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
 #pDel{background:transparent;color:#c0392b;border:2px solid #c0392b}
 </style>
-<section class="blk"><div class="wrap">
-  <div class="hrow"><h2>My Projects</h2><button id="addp2" class="b2" type="button">Add a project</button></div>
-  <ul class="list" id="projects"></ul>
-  <p class="sample" id="projNote"></p>
-</div></section>
 
 <style>
 #nText,#nFind,#neText{width:100%;font:inherit;font-size:19px;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
@@ -302,6 +297,11 @@ dialog .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
 #nTodo select{width:100%;font:inherit;font-size:18px;min-height:50px;padding:0 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
 </style>
 <div class="tab" id="t-notes" role="tabpanel" aria-labelledby="tb-notes" hidden>
+<section class="blk"><div class="wrap">
+  <div class="hrow"><h2>My Projects</h2><button id="addp2" class="b2" type="button">Add a project</button></div>
+  <ul class="list" id="projects"></ul>
+  <p class="sample" id="projNote"></p>
+</div></section>
 <section class="blk" id="notesSec"><div class="wrap">
   <h2>Notes to self</h2>
   <form id="nForm">
@@ -647,7 +647,11 @@ function timeWords(d){
 }
 function dateWords(d){return d.toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long"})}
 
+function dayLabel(d){ return d.toLocaleDateString("en-AU",{weekday:"long",day:"numeric"}); }
 function drawHero(){
+  const n0 = new Date();
+  $("hToday").textContent = `Today, ${dayLabel(n0)}`;
+  $("hTomorrow").textContent = `Tomorrow, ${dayLabel(dayStart(n0,1))}`;
   const n = new Date();
   const p = partOfDay(n.getHours());
   $("hello").textContent = NAME ? `Good ${p}, ${NAME}.` : `Good ${p}.`;
@@ -673,7 +677,7 @@ function normEvents(payload){
   return findArray(payload,["events","items"]).map(e=>{
     const s = parseWhen(e.start), en = parseWhen(e.end);
     if(!s) return null;
-    return {title:e.summary||e.title||"Something on", where:e.location||"", cal:e.calendar||"", start:s.d, end:en?en.d:null, allDay:s.allDay};
+    return {title:e.summary||e.title||"Something on", where:e.location||"", cal:e.calendar||"", colour:e.colour||"", start:s.d, end:en?en.d:null, allDay:s.allDay};
   }).filter(Boolean).sort((a,b)=>a.start-b.start);
 }
 
@@ -705,6 +709,24 @@ function split(){
   };
 }
 
+// Colour an event's title like its Google calendar, darkened or lightened until it reads clearly.
+function readable(hex){
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex||"")); if(!m) return "";
+  let [r,g,b] = [0,2,4].map(i=>parseInt(m[1].slice(i,i+2),16));
+  const dark = matchMedia("(prefers-color-scheme: dark)").matches && document.documentElement.dataset.theme!=="light" || document.documentElement.dataset.theme==="dark";
+  const lum = (r,g,b)=>{ const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4}; return .2126*f(r)+.7152*f(g)+.0722*f(b); };
+  const bgL = dark ? 0.012 : 0.94;
+  const ratio = l => (Math.max(l,bgL)+.05)/(Math.min(l,bgL)+.05);
+  for(let i=0;i<20 && ratio(lum(r,g,b))<4.5;i++){
+    if(dark){ r+= (255-r)*.15; g+=(255-g)*.15; b+=(255-b)*.15; } else { r*=.85; g*=.85; b*=.85; }
+  }
+  return `rgb(${Math.round(r)},${Math.round(g)},${Math.round(b)})`;
+}
+function tint(el, hex){
+  const c = readable(hex); if(!c) return el;
+  const w = el.querySelector(".w"); if(w){ w.style.color = c; w.style.fontWeight = "600"; const s = w.querySelector(".sub"); if(s) s.style.fontWeight = "400"; }
+  return el;
+}
 function drawEvents(){
   const now = new Date(), {today,tomorrow} = split();
   const T = $("today"), M = $("tomorrow");
@@ -716,10 +738,10 @@ function drawEvents(){
   else if(!left.length) emptyMsg(T,"That's everything for today.");
   for(const e of left){
     const isNow = !e.allDay && e.start<=now && e.end && e.end>now;
-    T.appendChild(li(e.allDay?"All day":timeWords(e.start), e.title, [e.where, e.cal].filter(Boolean).join(", "), isNow?"now":""));
+    T.appendChild(tint(li(e.allDay?"All day":timeWords(e.start), e.title, e.where, isNow?"now":""), e.colour));
   }
   if(!tomorrow.length) emptyMsg(M,"Nothing on the calendar tomorrow.");
-  for(const e of tomorrow) M.appendChild(li(e.allDay?"All day":timeWords(e.start), e.title, [e.where, e.cal].filter(Boolean).join(", ")));
+  for(const e of tomorrow) M.appendChild(tint(li(e.allDay?"All day":timeWords(e.start), e.title, e.where), e.colour));
   $("sampleNote").hidden = !usingSample;
   drawNext();
 }
@@ -828,7 +850,7 @@ function pickNudges(){
 const leadFor = p => (effDue(p) && daysUntil(effDue(p))<=2) ? "Due soon" : p.importance==="high" ? "Worth doing today" : p.importance==="low" ? "When you get a chance" : "Today, if you can";
 function drawNudges(){
   const box = $("nudges"), list = pickNudges();
-  $("nudge").hidden = !list.length;
+  $("nudge").hidden = true; // What's on now shows only today and tomorrow
   box.replaceChildren();
   for(const p of list){
     const c = document.createElement("div"); c.className="nud";

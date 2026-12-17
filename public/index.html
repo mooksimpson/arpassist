@@ -11,7 +11,7 @@
 <link rel="icon" href="/img/icon-arpassist.png">
 <script src="/shim.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Libre+Caslon+Display&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Big+Shoulders+Display:wght@900&family=Libre+Caslon+Display&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--sky:light-dark(#cfe6fb,#0e2238);--bg:light-dark(#ffffff,#0a1522);--ink:light-dark(#0d2440,#eaf2fb);--soft:light-dark(#4a6178,#9fb3c8);--line:light-dark(#dbe6f1,#1f3349);--sun:#ff8a1f;--card:light-dark(#f3f8fd,#112033)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -27,7 +27,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 </style>
 </head>
 <body>
-<header id="brand"><div class="wrap"><button id="brandBtn" type="button" aria-label="Arpassist"><img src="/img/logotype.png" alt="Arpassist" width="802" height="180"></button></div></header>
+<header id="brand"><div class="wrap"><button id="brandBtn" type="button" aria-label="Arpassist"><img src="/img/logotype.png" alt="Arpassist" width="802" height="180"></button><span id="brandNotes" hidden>Notes</span></div></header>
 <div id="splash" hidden role="dialog" aria-label="Arpapa">
   <img id="splashLogo" src="/img/logo.png" alt="Arpassist">
   <div>
@@ -604,6 +604,9 @@ button:disabled{box-shadow:none!important}
 #brand .wrap{display:flex;align-items:center;justify-content:flex-start;min-height:0;height:clamp(70px,18vw,88px);padding-top:7px;padding-bottom:7px}
 #brandBtn{background:transparent;border:0;padding:0;min-height:0;height:100%;box-shadow:none;cursor:pointer;border-radius:6px}
 #brandBtn img{display:block;height:100%;width:auto;filter:drop-shadow(0 2px 3px #0c1f4559)}
+#brandNotes{margin-left:12px;align-self:center;font-family:"Big Shoulders Display","Oswald",Impact,sans-serif;font-weight:900;font-size:clamp(36px,10.5vw,54px);line-height:1;letter-spacing:.01em;color:#fff;text-transform:uppercase;
+  -webkit-text-stroke:1.5px #000;paint-order:stroke fill;
+  text-shadow:1px 1px 0 #000,2px 2px 0 #000,3px 3px 0 #000,4px 4px 0 #000,5px 5px 0 #000;filter:drop-shadow(0 2px 3px #0c1f4559)}
 #splash{position:fixed;inset:0;z-index:100;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:7vh 24px 9vh;text-align:center;
   background:linear-gradient(180deg,#081a3899 0%,#081a3800 30%,#081a3800 55%,#081a38e6 100%),url(/img/bugatti.jpg) 28% center/cover no-repeat,#164F8F}
 @media (min-aspect-ratio:4/3){#splash{background-position:center,center 40%}}
@@ -1015,6 +1018,7 @@ function useSample(){usingSample=true;events=sampleEvents();mails=false;drawEven
     if(!canSee) $("vis").hidden=true;
   }).catch(()=>{});
   try{ mcp = await claude.use("mcp"); }catch(e){ mcp=null }
+  if(window.NOTES_ONLY){ status("Notes only."); return; }
   if(!mcp){ useSample(); return; }
   status("Connected. Updates every 10 minutes.");
   // wait briefly for the saved calendar choice, then load and refresh every 10 minutes
@@ -1757,6 +1761,16 @@ These are their current notes, don't repeat them: ${NOTES || "none yet"}`;
 
 drawHero(); drawEvents(); drawMail();
 drawProjects(); drawNotes(); route();
+/* ---- Arpassist Notes: the same app, showing only the notes ---- */
+if(window.NOTES_ONLY){
+  showTab("t-notes");
+  $("tabs").hidden = true;
+  $("brandNotes").hidden = false;
+  const proj = $("projects") && $("projects").closest("section"); if(proj) proj.hidden = true;
+  const foot = document.querySelector("#home-foot .wrap");
+  if(foot){ const a=document.createElement("a"); a.href="/"; a.textContent="Open Arpassist"; a.style.marginRight="10px"; foot.prepend(a); }
+  track("notes_app_open");
+}
 setInterval(()=>{drawHero();drawEvents();drawNudges()},60000);
 }
 </script>

@@ -161,6 +161,8 @@ dialog .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
 #pjTodos li.done label{text-decoration:line-through;color:var(--soft)}
 #pjTodos .rm{min-height:40px;padding:0 12px;font-size:15px;background:transparent;color:var(--soft);border:2px solid var(--line)}
 #pjAdd{display:flex;gap:8px;margin-top:12px}
+#pjDue{flex:none;width:9.5em;font:inherit;font-size:16px;min-height:52px;padding:0 8px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+#pjAdd{flex-wrap:wrap}
 #pjNew{flex:1;font:inherit;font-size:18px;min-height:52px;padding:0 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
 </style>
 
@@ -189,6 +191,10 @@ dialog .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
 #settings #calList label{display:block;margin:0;font-weight:500;font-size:18px;cursor:pointer;flex:1}
 #calList .dot{width:12px;height:12px;border-radius:50%;flex:none}
 #calList small{color:var(--soft);font-size:14px}
+.todo-row .t{display:flex;align-items:center;gap:8px;font-size:15px!important;color:var(--brass);font-weight:700;cursor:pointer}
+.todo-row .t input{width:26px;height:26px;margin:0;accent-color:var(--racing,#1A62B0);flex:none}
+.todo-row.done{opacity:.45}
+.todo-row.done .w{text-decoration:line-through}
 #asked{color:var(--soft);font-size:15px;margin:16px 0 -8px}
 #act{margin-top:12px}
 #sdlg textarea{width:100%;min-height:150px;font:inherit;font-size:18px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-top:10px}
@@ -436,6 +442,7 @@ dialog .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
   <ul id="pjTodos"></ul>
   <form id="pjAdd">
     <input id="pjNew" placeholder="Add a to-do" autocomplete="off" aria-label="New to-do">
+    <input id="pjDue" type="date" aria-label="Due date (optional)" title="Due date (optional)">
     <button class="b1" type="submit">Add</button>
   </form>
   <div class="btns">
@@ -739,20 +746,57 @@ function tint(el, hex){
   const w = el.querySelector(".w"); if(w){ w.style.color = c; w.style.fontWeight = "600"; const s = w.querySelector(".sub"); if(s) s.style.fontWeight = "400"; }
   return el;
 }
+// to-dos with a due date, shown on their day (overdue ones stay on today until ticked)
+function dueTodos(){
+  const t0 = dkey(new Date()), t1 = dkey(dayStart(new Date(),1)), today = [], tomorrow = [];
+  for(const p of (projects||[])){
+    if(p.finished) continue;
+    for(const t of todosOf(p)){
+      if(t.done || !t.due) continue;
+      const item = {p, t, overdue: t.due < t0};
+      if(t.due <= t0) today.push(item); else if(t.due === t1) tomorrow.push(item);
+    }
+  }
+  return {today, tomorrow};
+}
+function todoRow(item){
+  const {p, t, overdue} = item;
+  const el = document.createElement("li"); el.className = "todo-row";
+  const box = document.createElement("label"); box.className = "t";
+  const cb = document.createElement("input"); cb.type = "checkbox"; cb.setAttribute("aria-label", `Done: ${t.text}`);
+  const lab = document.createElement("span"); lab.textContent = overdue ? "Overdue" : "To do";
+  box.append(cb, lab);
+  const w = document.createElement("span"); w.className = "w"; w.textContent = t.text;
+  const s = document.createElement("span"); s.className = "sub"; s.textContent = overdue ? `${p.name}, was due ${shortDate(t.due)}` : p.name;
+  w.appendChild(s);
+  cb.onchange = ()=>{
+    if(!cb.checked) return;
+    const today = dkey(new Date());
+    el.classList.add("done");
+    track("todo_ticked_from_day", t.text);
+    saveP(p.id, {...strip(p), todos: todosOf(p).map(x=>x.id===t.id ? {...x, done:true, doneOn:today} : x), lastDone: today});
+  };
+  el.append(box, w);
+  return el;
+}
 function drawEvents(){
-  const now = new Date(), {today,tomorrow} = split();
+  const now = new Date(), {today,tomorrow} = split(), due = dueTodos();
   const T = $("today"), M = $("tomorrow");
   if(!events){emptyMsg(T,"Loading…");emptyMsg(M,"Loading…");return}
   T.replaceChildren(); M.replaceChildren();
   // finished events drop off; all-day ones stay until the day ends
   const left = today.filter(e=>e.allDay || !e.end || e.end > now);
-  if(!today.length) emptyMsg(T,"Nothing on the calendar today.");
-  else if(!left.length) emptyMsg(T,"That's everything for today.");
+  for(const item of due.today) T.appendChild(todoRow(item));
+  if(!due.today.length){
+    if(!today.length) emptyMsg(T,"Nothing on today.");
+    else if(!left.length) emptyMsg(T,"That's everything for today.");
+  }
   for(const e of left){
     const isNow = !e.allDay && e.start<=now && e.end && e.end>now;
     T.appendChild(tint(li(e.allDay?"All day":timeWords(e.start), e.title, e.where, isNow?"now":""), e.colour));
   }
-  if(!tomorrow.length) emptyMsg(M,"Nothing on the calendar tomorrow.");
+  for(const item of due.tomorrow) M.appendChild(todoRow(item));
+  if(!tomorrow.length && !due.tomorrow.length) emptyMsg(M,"Nothing on tomorrow.");
   for(const e of tomorrow) M.appendChild(tint(li(e.allDay?"All day":timeWords(e.start), e.title, e.where), e.colour));
   $("sampleNote").hidden = !usingSample;
   drawNext();
@@ -960,7 +1004,7 @@ claude.use("db").then(d=>{
   db.collection("projects").onSnapshot(snap=>{
     clearTimeout(to); $("projNote").textContent="";
     projects = snap.docs.map(s=>({id:s.id,...s.data()}));
-    drawProjects(); drawNudges(); if(openPid) drawProjectDetail();
+    drawProjects(); drawNudges(); drawEvents(); if(openPid) drawProjectDetail();
   }, ()=>{ clearTimeout(to); $("projNote").textContent="Projects couldn't load."; });
 }).catch(()=>{});
 
@@ -1466,7 +1510,9 @@ $("pjAdd").addEventListener("submit", ev=>{
   const p = curProject(), text = $("pjNew").value.trim();
   if(!p || !text) return;
   if(!db){ $("projNote").textContent="Sign in first to save."; return; }
-  const todos = [...todosOf(p), {id:"t"+Date.now().toString(36), text, done:false}];
+  const due = $("pjDue").value || "";
+  const todos = [...todosOf(p), {id:"t"+Date.now().toString(36), text, done:false, ...(due?{due}:{})}];
+  $("pjDue").value = "";
   $("pjNew").value=""; $("pjNew").focus();
   saveP(p.id,{...strip(p),todos});
 });

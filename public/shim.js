@@ -22,7 +22,7 @@
     const d = document.createElement("div");
     d.id = "signin";
     d.style.cssText = "position:fixed;inset:0;z-index:50;background:var(--bg,#fff);color:var(--ink,#0d2440);display:flex;align-items:center;justify-content:center;padding:24px;text-align:center";
-    d.innerHTML = '<div style="max-width:440px"><h1 style="font-size:40px;margin:0 0 12px">arpassist</h1><p style="font-size:20px;margin:0 0 24px">Sign in with Google once, and this page will stay signed in on this device.</p><a href="/api/auth/login" style="display:inline-block;background:#ff8a1f;color:#1a0d00;font-weight:700;font-size:22px;padding:16px 28px;border-radius:14px;text-decoration:none">Sign in with Google</a></div>';
+    d.innerHTML = '<div style="max-width:440px"><h1 style="font-size:40px;margin:0 0 12px">' + (document.title || "arpassist") + '</h1><p style="font-size:20px;margin:0 0 24px">Sign in with Google once, and this page will stay signed in on this device.</p><a href="/api/auth/login?next=' + encodeURIComponent(location.pathname) + '" style="display:inline-block;background:#ff8a1f;color:#1a0d00;font-weight:700;font-size:22px;padding:16px 28px;border-radius:14px;text-decoration:none">Sign in with Google</a></div>';
     document.body.appendChild(d);
   }
   const me = fetch("/api/me", { headers: dataHeaders(), cache: "no-store" }).then(r => (r.ok ? r.json() : null)).catch(() => null);

@@ -44,5 +44,7 @@ export default async function handler(req, res) {
 
   setCookie(res, "sess", seal({ rt: tok.refresh_token, email: who.email, name: who.given_name || who.name || "" }), 60 * 60 * 24 * 400);
   setCookie(res, "oauth_state", "", 0);
-  res.redirect(302, "/");
+  const next = readCookies(req).after_login || "/";
+  setCookie(res, "after_login", "", 0);
+  res.redirect(302, /^\/(?!\/)[\w\-\/]*$/.test(next) ? next : "/");
 }

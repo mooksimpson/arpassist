@@ -19,6 +19,8 @@ export default function handler(req, res) {
   }
   const state = crypto.randomBytes(16).toString("hex");
   setCookie(res, "oauth_state", state, 600);
+  const next = String(req.query.next || "/");
+  setCookie(res, "after_login", /^\/(?!\/)[\w\-\/]*$/.test(next) ? next : "/", 600);
   const p = new URLSearchParams({
     client_id: process.env.GOOGLE_CLIENT_ID,
     redirect_uri: `${baseUrl(req)}/api/auth/callback`,

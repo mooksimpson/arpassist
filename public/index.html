@@ -27,7 +27,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 </style>
 </head>
 <body>
-<header id="brand"><div class="wrap"><button id="brandBtn" type="button" aria-label="Arpassist"><img src="/img/logotype.png" alt="Arpassist" width="802" height="180"></button><span id="brandNotes" hidden>Notes</span></div></header>
+<header id="brand"><div class="wrap"><button id="brandBtn" type="button" aria-label="Arpassist"><img src="/img/logotype.png" alt="Arpassist" width="802" height="180"></button><span id="brandNotes" hidden>Reminders</span></div></header>
 <div id="splash" hidden role="dialog" aria-label="Arpapa">
   <img id="splashLogo" src="/img/logo.png" alt="Arpassist">
   <div>
@@ -51,7 +51,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 </style>
 <nav id="tabs"><div class="wrap"><div class="row" role="tablist" aria-label="Sections">
   <button type="button" role="tab" id="tb-on" data-tab="t-on" aria-selected="true">What's on</button>
-  <button type="button" role="tab" id="tb-notes" data-tab="t-notes" aria-selected="false">Notes</button>
+  <button type="button" role="tab" id="tb-notes" data-tab="t-notes" aria-selected="false">Reminders</button>
   <button type="button" role="tab" id="tb-help" data-tab="t-help" aria-selected="false">Help me</button>
   <button type="button" role="tab" id="tb-msg" data-tab="t-msg" aria-selected="false">Comms</button>
 </div><div id="soon" hidden role="status"></div></div></nav>
@@ -306,29 +306,24 @@ dialog .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
 #nTodo select{width:100%;font:inherit;font-size:18px;min-height:50px;padding:0 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
 </style>
 <div class="tab" id="t-notes" role="tabpanel" aria-labelledby="tb-notes" hidden>
-<section class="blk"><div class="wrap">
-  <div class="hrow"><h2>My Projects</h2><button id="addp2" class="b2" type="button">Add a project</button></div>
-  <ul class="list" id="projects"></ul>
-  <p class="sample" id="projNote"></p>
-</div></section>
+<section hidden><ul id="projects"></ul><p id="projNote"></p><button id="addp2" type="button"></button></section>
 <section class="blk" id="notesSec"><div class="wrap">
-  <h2>Notes to self</h2>
+  <h2>Reminders</h2>
   <form id="nForm">
-    <textarea id="nText" placeholder="Any details you want to record"></textarea>
-    <div class="btns"><button id="nSave" class="b1" type="submit" style="margin-inline-start:auto">Save note</button></div>
+    <textarea id="nText" placeholder="Anything you want to remember"></textarea>
+    <div class="btns"><button id="nSave" class="b1" type="submit" style="margin-inline-start:auto">Save reminder</button></div>
   </form>
   <div id="nTodo" hidden>
     <p id="nTodoQ"></p>
-    <label for="nTodoP">Add it to</label>
-    <select id="nTodoP"></select>
+    <select id="nTodoP" hidden></select>
     <div class="btns">
       <button id="nTodoNo" class="b2" type="button">No thanks</button>
-      <button id="nTodoYes" class="b1" type="button" style="margin-inline-start:auto">Add to-do</button>
+      <button id="nTodoYes" class="b1" type="button" style="margin-inline-start:auto">Yes, add it</button>
     </div>
   </div>
-  <input id="nFind" type="search" placeholder="Search notes" hidden aria-label="Search notes">
+  <input id="nFind" type="search" placeholder="Search reminders" hidden aria-label="Search reminders">
   <ul class="list" id="notes"></ul>
-  <p class="sample" id="nMsg">Tap a note to change or delete it.</p>
+  <p class="sample" id="nMsg">Tap a reminder to change or delete it.</p>
 </div></section>
 </div>
 <div id="home-foot"><div class="wrap"><a href="#settings">Settings</a></div></div>
@@ -401,11 +396,7 @@ dialog .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
     <p class="sample" id="kMsg"></p>
   </section>
 
-  <section class="blk">
-    <div class="hrow"><h2>Projects</h2><button id="addp" class="b2" type="button">Add a project</button></div>
-    <ul class="list" id="projectsS"></ul>
-    <p class="sample">Tap a project to change it.</p>
-  </section>
+  <section hidden><ul id="projectsS"></ul><button id="addp" type="button"></button></section>
 
   <section class="blk">
     <h2>Connection</h2>
@@ -452,7 +443,7 @@ dialog .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
 </dialog>
 <dialog id="ndlg">
   <form id="neForm" method="dialog">
-    <h2>Edit note</h2>
+    <h2>Edit reminder</h2>
     <textarea id="neText" rows="6" style="margin-top:14px"></textarea>
     <div class="btns">
       <button id="neDel" type="button" style="background:transparent;color:#c0392b;border:2px solid #c0392b">Delete</button>
@@ -611,7 +602,7 @@ button:disabled{box-shadow:none!important}
 #brand .wrap{display:flex;align-items:center;justify-content:flex-start;min-height:0;height:clamp(70px,18vw,88px);padding-top:7px;padding-bottom:7px}
 #brandBtn{background:transparent;border:0;padding:0;min-height:0;height:100%;box-shadow:none;cursor:pointer;border-radius:6px}
 #brandBtn img{display:block;height:100%;width:auto;filter:drop-shadow(0 2px 3px #0c1f4559)}
-#brandNotes{margin-left:12px;align-self:center;font-family:"Big Shoulders Display","Oswald",Impact,sans-serif;font-weight:900;font-size:clamp(36px,10.5vw,54px);line-height:1;letter-spacing:.01em;color:#fff;text-transform:uppercase;
+#brandNotes{margin-left:10px;white-space:nowrap;align-self:center;font-family:"Big Shoulders Display","Oswald",Impact,sans-serif;font-weight:900;font-size:clamp(22px,6.6vw,40px);line-height:1;letter-spacing:.01em;color:#fff;text-transform:uppercase;
   -webkit-text-stroke:1.5px #000;paint-order:stroke fill;
   text-shadow:1px 1px 0 #000,2px 2px 0 #000,3px 3px 0 #000,4px 4px 0 #000,5px 5px 0 #000;filter:drop-shadow(0 2px 3px #0c1f4559)}
 #splash{position:fixed;inset:0;z-index:100;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:7vh 24px 9vh;text-align:center;
@@ -1062,7 +1053,7 @@ function useSample(){usingSample=true;events=sampleEvents();mails=false;drawEven
     if(!canSee) $("vis").hidden=true;
   }).catch(()=>{});
   try{ mcp = await claude.use("mcp"); }catch(e){ mcp=null }
-  if(window.NOTES_ONLY){ status("Notes only."); return; }
+  if(window.NOTES_ONLY){ status("Reminders only."); return; }
   if(!mcp){ useSample(); return; }
   status("Connected. Updates every 10 minutes.");
   // wait briefly for the saved calendar choice, then load and refresh every 10 minutes
@@ -1529,8 +1520,8 @@ function drawNotes(){
   $("nFind").hidden = notes.length < 6;
   const q = $("nFind").value.trim().toLowerCase();
   const list = q ? notes.filter(n=>String(n.text).toLowerCase().includes(q)) : notes;
-  if(!notes.length){ emptyMsg(U,"No notes yet."); return; }
-  if(!list.length){ emptyMsg(U,"No notes match that."); return; }
+  if(!notes.length){ emptyMsg(U,"No reminders yet."); return; }
+  if(!list.length){ emptyMsg(U,"No reminders match that."); return; }
   for(const n of list){
     const el = li(shortDate(n.updated||n.created), n.text, "");
     el.firstChild.classList.add("kind");
@@ -1550,11 +1541,11 @@ $("nFind").oninput = drawNotes;
 $("nForm").addEventListener("submit", async ev=>{
   ev.preventDefault();
   const text = $("nText").value.trim(); if(!text) return;
-  if(!db){ $("nMsg").textContent="Notes can't be saved yet. Sign in first."; return; }
+  if(!db){ $("nMsg").textContent="Reminders can't be saved yet. Sign in first."; return; }
   $("nSave").disabled = true;
   const k = dkey(new Date());
   try{ await db.doc("notes/n"+Date.now().toString(36)).set({text, created:k, updated:k}); $("nText").value=""; $("nMsg").textContent="Saved."; checkTodo(text); track("note_added"); }
-  catch(e){ $("nMsg").textContent="Couldn't save. Your note is still in the box, try again."; }
+  catch(e){ $("nMsg").textContent="Couldn't save. Your reminder is still in the box, try again."; }
   finally{ $("nSave").disabled = false; }
 });
 $("neCancel").onclick = ()=>$("ndlg").close();
@@ -1576,12 +1567,12 @@ Reply with JSON only, no other text:
     const g = JSON.parse(m[0]);
     if(!g.todo || !g.task || !/^\d{4}-\d{2}-\d{2}$/.test(g.due||"")) return;
     todoGuess = g;
-    $("nTodoQ").textContent = `This sounds like a to-do: "${g.task}", by ${dateWords(fromKey(g.due))}. Add it to your to-do list?`;
+    $("nTodoQ").textContent = `This sounds like a to-do: "${g.task}", by ${dateWords(fromKey(g.due))}. Put it on What's on for that day?`;
     const S = $("nTodoP"); S.replaceChildren();
     for(const p of open){ const o=document.createElement("option"); o.value=p.id; o.textContent=p.name; S.appendChild(o); }
     const gen=document.createElement("option"); gen.value="__general"; gen.textContent="General to-dos"; S.appendChild(gen);
     const match = open.find(p=>String(p.name).toLowerCase()===String(g.project||"").toLowerCase());
-    S.value = match ? match.id : "__general";
+    S.value = "__general";
     $("nTodo").hidden = false;
   }catch(e){}
 }
@@ -1597,7 +1588,7 @@ $("nTodoYes").onclick = async ()=>{
   try{
     if(p) await db.doc("projects/"+p.id).set({...strip(p), todos:[...todosOf(p), item]});
     else await db.doc("projects/p"+Date.now().toString(36)).set({name:"General to-dos", kind:"Other", importance:"normal", every:0, when:"any", due:"", lastDone:"", snoozeUntil:"", finished:false, todos:[item]});
-    $("nMsg").textContent = `Added "${g.task}" to ${p ? p.name : "General to-dos"}.`;
+    $("nMsg").textContent = `Added "${g.task}" to What's on for ${dateWords(fromKey(g.due))}.`;
   }catch(e){ $("nMsg").textContent = "Couldn't add that to-do. Try again."; }
 };
 $("neForm").addEventListener("submit", async ev=>{
@@ -1702,7 +1693,7 @@ async function loadUsageView(){
   };
   section("Possible trouble spots", trouble, e=>`${when(e.t)}: ${NAMES[e.type]||e.type}${e.d?` (${e.d})`:""}${e.dev?`, on ${e.dev}`:""}`);
   section("Recent questions", qs, e=>`${when(e.t)}: ${e.d}`);
-  section("Tabs used this week", Object.entries(tabs).sort((a,b)=>b[1]-a[1]), ([k,v])=>`${{on:"What's on",help:"Help me",msg:"Comms",notes:"Notes"}[k]||k}: ${v}`);
+  section("Tabs used this week", Object.entries(tabs).sort((a,b)=>b[1]-a[1]), ([k,v])=>`${{on:"What's on",help:"Help me",msg:"Comms",notes:"Reminders"}[k]||k}: ${v}`);
 }
 $("uLoad").onclick = loadUsageView;
 $("uIdeas").onclick = async ()=>{

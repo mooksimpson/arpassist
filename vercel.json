@@ -33,6 +33,10 @@
       "destination": "/notes/index.html"
     },
     {
+      "source": "/reminders",
+      "destination": "/notes/index.html"
+    },
+    {
       "source": "/arpnotes",
       "destination": "/notes/index.html"
     }

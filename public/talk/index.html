@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arpassist Talk</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Arpassist Talk">
+<meta name="theme-color" content="#0d2440">
+<link rel="apple-touch-icon" href="/img/icon-arpassist.png">
+<link rel="icon" href="/img/icon-arpassist.png">
+<script src="/shim.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1522);--ink:light-dark(#0d2440,#eaf2fb);--soft:light-dark(#4a6178,#9fb3c8);--line:light-dark(#dbe6f1,#1f3349);--sun:#ff8a1f;--card:light-dark(#f3f8fd,#112033);--sky:light-dark(#cfe6fb,#0e2238)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.45 "Atkinson Hyperlegible",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px}
+button:focus-visible,input:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+.wrap{width:100%;max-width:760px;margin:0 auto;padding:0 18px}
+#note{background:var(--sky);font-size:16px;padding:10px 0}
+#note b{font-weight:700}
+#stage{flex:1;display:flex;flex-direction:column;align-items:center;padding:26px 0 10px}
+#mic{width:min(64vw,300px);aspect-ratio:1;border-radius:50%;background:var(--ink);color:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-weight:700;font-size:clamp(24px,6vw,32px);box-shadow:0 8px 30px #0003;transition:transform .15s}
+#mic svg{width:34%;height:34%}
+#mic:active{transform:scale(.97)}
+#mic.listening{background:var(--sun);color:#1a0d00;animation:pulse 1.4s ease-in-out infinite}
+#mic.thinking{background:var(--soft);color:var(--bg)}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #ff8a1f88}50%{box-shadow:0 0 0 22px #ff8a1f00}}
+#heard{margin:22px 0 0;font-size:22px;color:var(--soft);text-align:center;min-height:1.4em;overflow-wrap:anywhere}
+#answer{width:100%;margin-top:18px}
+#headline{font-size:clamp(34px,8vw,52px);font-weight:700;line-height:1.08;margin:0 0 12px;overflow-wrap:anywhere}
+#say{font-size:clamp(24px,5.4vw,32px);line-height:1.35;margin:0;overflow-wrap:anywhere}
+#items{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}
+#items li{background:var(--card);border-radius:16px;padding:14px 18px;display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:14px;align-items:baseline;font-size:24px}
+#items .l{font-weight:700}
+#sugs{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+#sugs button{background:transparent;color:var(--ink);border:2px solid var(--line);min-height:56px;padding:8px 18px;font-size:20px;text-align:left}
+#again{background:transparent;color:var(--soft);border:2px solid var(--line);min-height:52px;padding:6px 18px;font-size:18px;margin-top:14px}
+#tools{padding:14px 0 calc(16px + env(safe-area-inset-bottom));border-top:2px solid var(--line);margin-top:20px}
+#tools .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+#tools button{background:var(--card);color:var(--ink);min-height:52px;padding:6px 18px;font-size:18px}
+#typeform{display:flex;gap:10px;margin-top:12px}
+#typeform input{flex:1;font:inherit;font-size:22px;min-height:58px;padding:0 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+#typeform button{background:var(--ink);color:var(--bg);font-weight:700;min-height:58px;padding:0 20px;font-size:20px}
+#hint{color:var(--soft);font-size:16px;margin:10px 0 0}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="note"><div class="wrap" id="noteText">Connecting…</div></div>
+
+<main id="stage"><div class="wrap" style="display:flex;flex-direction:column;align-items:center">
+  <button id="mic" type="button" aria-live="polite">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v5"/></svg>
+    <span id="micLabel">Tap to talk</span>
+  </button>
+  <p id="heard"></p>
+  <section id="answer" hidden aria-live="polite">
+    <h1 id="headline" hidden></h1>
+    <p id="say"></p>
+    <ul id="items" hidden></ul>
+    <div id="sugs"></div>
+    <button id="again" type="button" hidden>Say that again</button>
+  </section>
+</div></main>
+
+<footer id="tools"><div class="wrap">
+  <div class="row">
+    <button id="speakBtn" type="button" aria-pressed="true">Read answers out loud: On</button>
+    <button id="typeBtn" type="button">Type instead</button>
+  </div>
+  <form id="typeform" hidden><input id="q" type="text" autocomplete="off" placeholder="Type your question" aria-label="Your question"><button type="submit">Ask</button></form>
+  <p id="hint" hidden></p>
+  <p id="hint2" style="color:var(--soft);font-size:15px;margin:10px 0 0"><a href="/">Open the full Arpassist page</a></p>
+</div></footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+
+/* ---- whose account this is ---- */
+window.appUser && window.appUser.then(u => {
+  if (!u) { $("noteText").textContent = "Sign in with Google to start."; return; }
+  const forNow = u.admin
+    ? " For now this is Mark's Google calendar and Gmail. When Dad signs in with his own Google account on his phone, it will know his things instead."
+    : "";
+  $("noteText").innerHTML = "";
+  const b = document.createElement("b"); b.textContent = "Using the calendar and email of " + u.email + ".";
+  $("noteText").append(b, document.createTextNode(forNow));
+});
+
+/* ---- reading aloud ---- */
+let speakOn = store.get("talkSpeak", "on") === "on";
+function drawSpeak() { $("speakBtn").textContent = "Read answers out loud: " + (speakOn ? "On" : "Off"); $("speakBtn").setAttribute("aria-pressed", String(speakOn)); }
+drawSpeak();
+$("speakBtn").onclick = () => { speakOn = !speakOn; store.set("talkSpeak", speakOn ? "on" : "off"); drawSpeak(); if (!speakOn) stopSpeaking(); };
+const canSpeak = "speechSynthesis" in window;
+let voice = null;
+function pickVoice() {
+  if (!canSpeak) return;
+  const vs = speechSynthesis.getVoices();
+  voice = vs.find(v => /en-AU/i.test(v.lang) && /karen|lee|catherine/i.test(v.name)) || vs.find(v => /en-AU/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
+}
+if (canSpeak) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+// iPhone Safari only speaks after a tap has "unlocked" speech, so each tap on the big button does that first.
+function unlockSpeech() { if (canSpeak && speakOn) { try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch {} } }
+function speak(text) {
+  if (!canSpeak || !speakOn || !text) return;
+  stopSpeaking();
+  const u = new SpeechSynthesisUtterance(text);
+  if (voice) u.voice = voice;
+  u.lang = (voice && voice.lang) || "en-AU";
+  u.rate = 0.92;
+  speechSynthesis.speak(u);
+}
+function stopSpeaking() { if (canSpeak) try { speechSynthesis.cancel(); } catch {} }
+
+/* ---- listening ---- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, state = "idle", finalText = "", guess = "", silenceTimer = null;
+function setState(s) {
+  state = s;
+  $("mic").className = s === "idle" ? "" : s;
+  $("micLabel").textContent = s === "listening" ? "Listening… tap when done" : s === "thinking" ? "Thinking…" : "Tap to talk";
+}
+if (!SR) {
+  $("hint").hidden = false;
+  $("hint").textContent = "This browser can't listen directly. Type your question, or tap the microphone key on the keyboard and speak.";
+  $("typeform").hidden = false;
+}
+function startListening() {
+  stopSpeaking();
+  finalText = ""; guess = "";
+  $("heard").textContent = "";
+  rec = new SR();
+  rec.lang = "en-AU";
+  rec.interimResults = true;
+  rec.continuous = true;
+  rec.onresult = ev => {
+    guess = "";
+    for (let i = ev.resultIndex; i < ev.results.length; i++) {
+      const r = ev.results[i];
+      if (r.isFinal) finalText += r[0].transcript + " ";
+      else guess += r[0].transcript;
+    }
+    $("heard").textContent = (finalText + guess).trim();
+    // stop by itself after a pause in speaking
+    clearTimeout(silenceTimer);
+    silenceTimer = setTimeout(() => { try { rec.stop(); } catch {} }, 1800);
+  };
+  rec.onerror = e => {
+    if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+      $("heard").textContent = "The microphone isn't allowed. In Settings, allow Safari to use the microphone, or tap Type instead.";
+    } else if (e.error === "no-speech") {
+      $("heard").textContent = "I didn't hear anything. Tap the button and try again.";
+    }
+  };
+  rec.onend = () => {
+    clearTimeout(silenceTimer);
+    if (state !== "listening") return;
+    const q = (finalText + guess).trim();
+    setState("idle");
+    if (q) ask(q);
+  };
+  try { rec.start(); setState("listening"); }
+  catch { setState("idle"); }
+  // never listen for more than 30 seconds
+  setTimeout(() => { if (state === "listening") try { rec.stop(); } catch {} }, 30000);
+}
+$("mic").onclick = () => {
+  unlockSpeech();
+  if (state === "thinking") return;
+  if (state === "listening") { try { rec.stop(); } catch {} return; }
+  if (!SR) { $("typeform").hidden = false; $("q").focus(); return; }
+  startListening();
+};
+$("typeBtn").onclick = () => { $("typeform").hidden = !$("typeform").hidden; if (!$("typeform").hidden) $("q").focus(); };
+$("typeform").onsubmit = ev => { ev.preventDefault(); unlockSpeech(); const q = $("q").value.trim(); if (q) { $("q").value = ""; ask(q); } };
+
+/* ---- asking ---- */
+let history = [], lastAt = 0, lastSay = "";
+async function ask(q) {
+  if (Date.now() - lastAt > 10 * 60e3) history = []; // a fresh conversation after ten quiet minutes
+  lastAt = Date.now();
+  $("heard").textContent = "You asked: " + q;
+  setState("thinking");
+  const n = new Date();
+  try {
+    const r = await fetch("/api/talk", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        question: q,
+        history,
+        tzOffset: n.getTimezoneOffset(),
+        tzName: Intl.DateTimeFormat().resolvedOptions().timeZone || "",
+        now: n.toLocaleString("en-AU", { weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "numeric", minute: "2-digit" }),
+      }),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 401) { setState("idle"); location.href = "/api/auth/login?next=/talk"; return; }
+    if (!r.ok) throw Object.assign(new Error(j.error || "failed"), { code: j.error });
+    show(j);
+    history.push({ q, a: j.say }); if (history.length > 6) history.shift();
+  } catch (e) {
+    const msg = e.code === "rate_limited" ? "Too many questions just now. Try again in a minute."
+      : e.code === "no_api_key" || e.code === "bad_api_key" ? "The helper isn't set up yet. The family need to check the Claude key."
+      : "Sorry, that didn't work. Tap the button and ask again.";
+    show({ say: msg, headline: "", items: [], suggestions: [] });
+  } finally {
+    setState("idle");
+  }
+}
+function show(a) {
+  $("answer").hidden = false;
+  $("headline").hidden = !a.headline; $("headline").textContent = a.headline || "";
+  $("say").textContent = a.say || "";
+  const ul = $("items"); ul.innerHTML = "";
+  (a.items || []).forEach(it => {
+    const li = document.createElement("li");
+    const l = document.createElement("span"); l.className = "l"; l.textContent = it.label;
+    const d = document.createElement("span"); d.textContent = it.detail;
+    li.append(l, d); ul.append(li);
+  });
+  ul.hidden = !(a.items || []).length;
+  const s = $("sugs"); s.innerHTML = "";
+  (a.suggestions || []).forEach(t => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = t;
+    b.onclick = () => { unlockSpeech(); ask(t); };
+    s.append(b);
+  });
+  lastSay = [a.headline, a.say].filter(Boolean).join(". ");
+  $("again").hidden = !(canSpeak && lastSay);
+  speak(lastSay);
+  $("answer").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+$("again").onclick = () => { speakOn || (speakOn = true, store.set("talkSpeak", "on"), drawSpeak()); speak(lastSay); };
+</script>
+</body>
+</html>

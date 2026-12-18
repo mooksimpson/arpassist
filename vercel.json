@@ -39,6 +39,10 @@
     {
       "source": "/arpnotes",
       "destination": "/notes/index.html"
+    },
+    {
+      "source": "/talk",
+      "destination": "/talk/index.html"
     }
   ]
 }

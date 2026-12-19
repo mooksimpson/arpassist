@@ -1809,6 +1809,28 @@ if(window.NOTES_ONLY){
   track("notes_app_open");
 }
 setInterval(()=>{drawHero();drawEvents();drawNudges()},60000);
+
+/* ---- fresh every time it's reopened ----
+   iPhone home-screen apps keep the old page when you come back to them.
+   If the app has been away for more than a minute, reload it fully (newest version,
+   calendar, email and reminders), unless someone is halfway through typing. */
+let lastSeen = Date.now();
+function busyTyping(){
+  if(document.querySelector("dialog[open]")) return true;
+  return [...document.querySelectorAll("textarea, input[type=text], input[type=search], input:not([type])")].some(el=>el.value && el.value.trim() && el.offsetParent!==null && el.id!=="nFind");
+}
+function resume(){
+  if(document.hidden) return;
+  const away = Date.now() - lastSeen;
+  lastSeen = Date.now();
+  if(away > 60000 && !busyTyping()){ location.reload(); return; }
+  if(away > 3000){ drawHero(); drawEvents(); drawNudges(); }
+}
+document.addEventListener("visibilitychange", ()=>{ if(document.hidden) lastSeen = Date.now(); else resume(); });
+addEventListener("pageshow", e=>{ if(e.persisted) location.reload(); else resume(); });
+addEventListener("focus", resume);
+// catches the phone waking up when none of the events above fire: the timer stalls while asleep
+setInterval(resume, 5000);
 }
 </script>
 </body>

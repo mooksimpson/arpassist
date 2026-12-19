@@ -326,7 +326,7 @@ dialog .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
   <p class="sample" id="nMsg">Tap a reminder to change or delete it.</p>
 </div></section>
 </div>
-<div id="home-foot"><div class="wrap"><a href="#settings">Settings</a></div></div>
+<div id="home-foot"><div class="wrap"><a href="#settings">Settings</a><a href="#" id="refreshBtn" role="button">Refresh</a></div></div>
 
 </main>
 
@@ -570,6 +570,8 @@ dialog{border-radius:18px;border:1px solid var(--line);box-shadow:0 30px 80px -2
 #pjTodos input[type=checkbox]{accent-color:var(--brass)}
 
 #home-foot{padding:18px 0 44px}
+#home-foot .wrap{display:flex;gap:10px;align-items:center}
+#refreshBtn{margin-left:auto}
 #home-foot a{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border:1px solid color-mix(in srgb,var(--ink) 28%,transparent);border-radius:10px;background:var(--bg);color:var(--ink);font-weight:600;font-size:16px;text-decoration:none;box-shadow:0 1px 2px #14233a1f}
 
 /* ---- anything you can tap looks tappable ---- */
@@ -1248,6 +1250,7 @@ function showTab(id){
   track("tab", id.replace("t-",""));
   for(const t of document.querySelectorAll(".tab")) t.hidden = t.id!==id;
   for(const b of document.querySelectorAll("#tabs [data-tab]")) b.setAttribute("aria-selected", String(b.dataset.tab===id));
+  $("refreshBtn").hidden = id!=="t-on";
   window.scrollTo(0,0);
 }
 for(const b of document.querySelectorAll("#tabs [data-tab]")) b.onclick = ()=>showTab(b.dataset.tab);
@@ -1815,6 +1818,7 @@ setInterval(()=>{drawHero();drawEvents();drawNudges()},60000);
    If the app has been away for more than a minute, reload it fully (newest version,
    calendar, email and reminders), unless someone is halfway through typing. */
 let lastSeen = Date.now();
+$("refreshBtn").onclick = e=>{ e.preventDefault(); track("refresh_button"); $("refreshBtn").textContent="Refreshing…"; location.reload(); };
 function busyTyping(){
   if(document.querySelector("dialog[open]")) return true;
   return [...document.querySelectorAll("textarea, input[type=text], input[type=search], input:not([type])")].some(el=>el.value && el.value.trim() && el.offsetParent!==null && el.id!=="nFind");
